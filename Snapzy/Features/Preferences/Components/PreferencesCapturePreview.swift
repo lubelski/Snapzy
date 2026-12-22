@@ -25,8 +25,10 @@ struct CaptureSettingsPreview: View {
 
   // General
   @AppStorage(PreferencesKeys.screenshotShowSelectionAreaOverlay) private var showSelectionAreaOverlay = true
-  @AppStorage(PreferencesKeys.screenshotWindowHighlightStyle)
-  private var windowHighlightStyle = WindowHighlightStyle.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotWindowBorder)
+  private var windowBorder = WindowHighlightBorder.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotWindowHighlight)
+  private var windowHighlight = WindowHighlightFill.defaultValue.rawValue
   @AppStorage(PreferencesKeys.screenshotAutoDetectWindowUnderCursor) private var autoDetectWindow = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectElementUnderCursor) private var autoDetectElement = false
   @AppStorage(PreferencesKeys.screenshotShowMagnifierByDefault) private var showMagnifier = false
@@ -83,7 +85,7 @@ struct CaptureSettingsPreview: View {
   @State private var clickCount = 0
   /// False once the single pass has settled on the resting frame.
   @State private var isPlaying = false
-  /// Set when the window highlight style changes, so the next pass hovers the Notes window
+  /// Set when the window border or highlight changes, so the next pass hovers the Notes window
   /// (as Application Capture would) even with window auto-detection off.
   @State private var demonstratesWindowHighlight = false
 
@@ -122,7 +124,8 @@ struct CaptureSettingsPreview: View {
       .aspectRatio(Self.canvas.width / Self.canvas.height, contentMode: .fit)
     }
     .task(id: scriptID) { await runScript() }
-    .onChange(of: windowHighlightStyle) { _ in demonstratesWindowHighlight = true }
+    .onChange(of: windowBorder) { _ in demonstratesWindowHighlight = true }
+    .onChange(of: windowHighlight) { _ in demonstratesWindowHighlight = true }
     .accessibilityHidden(true)
   }
 
@@ -154,7 +157,7 @@ struct CaptureSettingsPreview: View {
   /// gives visible feedback.
   private var scriptID: String {
     let settings: [Any] = [
-      showSelectionAreaOverlay, windowHighlightStyle, autoDetectWindow, autoDetectElement, showMagnifier,
+      showSelectionAreaOverlay, windowBorder, windowHighlight, autoDetectWindow, autoDetectElement, showMagnifier,
       showMagnifierColorPanel, magnifierSize, screenshotShowCursor, includeWindowShadow,
       recordingShowCursor, dimNonSelectedArea, showAreaBorder, hoverBarVisible,
       showTimeOnMenuBar, highlightSize, highlightDuration, rippleCount, highlightOpacity,
@@ -299,14 +302,15 @@ struct CaptureSettingsPreview: View {
     return demonstratesWindowHighlight ? Self.windowRect : nil
   }
 
-  /// The hovered Notes window, drawn in the window highlight style (elements keep their own look).
+  /// The hovered Notes window, drawn with the window border and highlight (elements keep their own look).
   private var isHighlightingWindow: Bool {
     detectionRect == Self.windowRect
   }
 
   private var windowHighlightAppearance: WindowHighlightAppearance {
     var appearance = WindowHighlightAppearance.current()
-    appearance.style = WindowHighlightStyle.resolve(windowHighlightStyle)
+    appearance.border = WindowHighlightBorder.resolve(windowBorder)
+    appearance.highlight = WindowHighlightFill.resolve(windowHighlight)
     return appearance
   }
 
@@ -365,10 +369,9 @@ struct CaptureSettingsPreview: View {
     min(windowHighlightAppearance.cornerRadius, Self.windowRect.width / 2, Self.windowRect.height / 2)
   }
 
-  /// Mirrors `AreaSelectionOverlayView.renderWindowHighlight`: a white stroke for `border`
-  /// (over the faint inside fill when the backdrop isn't dimmed), an accent fill for `tint`,
-  /// nothing on the window itself for `dim`, white corner brackets just outside it for
-  /// `brackets`.
+  /// Mirrors `AreaSelectionOverlayView.renderWindowHighlight`: a white stroke for `rectangle`
+  /// (over the faint inside fill when `dim` is switched off), white corner brackets just outside
+  /// the window for `brackets`, and an accent fill for `tint`.
   @ViewBuilder
   private func windowHighlight(_ rect: CGRect) -> some View {
     let appearance = windowHighlightAppearance

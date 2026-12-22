@@ -215,7 +215,8 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     schema_version = 1
 
     [capture.screenshot.window_highlight]
-    style = "tint"
+    border = "brackets"
+    highlight = "tint"
     border_width = 1
     border_opacity = 0.5
     corner_radius = 16.0
@@ -228,7 +229,8 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
 
     XCTAssertFalse(result.hasErrors)
     let appearance = WindowHighlightAppearance.current(defaults: defaults)
-    XCTAssertEqual(appearance.style, .tint)
+    XCTAssertEqual(appearance.border, .brackets)
+    XCTAssertEqual(appearance.highlight, .tint)
     XCTAssertEqual(appearance.borderWidth, 1)
     XCTAssertEqual(appearance.borderOpacity, 0.5)
     XCTAssertEqual(appearance.cornerRadius, 16)
@@ -237,16 +239,17 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     XCTAssertEqual(appearance.bracketLength, 40.5)
   }
 
-  func testImportAppliesBracketsStyleAndRejectsOutOfRangeBracketNumbers() {
+  func testImportAppliesNoBorderAndRejectsOutOfRangeBracketNumbers() {
     let defaults = UserDefaultsFactory.make()
     let valid = SnapzyConfigurationImporter.importTOML("""
     schema_version = 1
 
     [capture.screenshot.window_highlight]
-    style = "brackets"
+    border = "none"
     """, defaults: defaults)
     XCTAssertFalse(valid.hasErrors)
-    XCTAssertEqual(WindowHighlightStyle.current(defaults: defaults), .brackets)
+    XCTAssertEqual(WindowHighlightBorder.current(defaults: defaults), WindowHighlightBorder.none)
+    XCTAssertEqual(WindowHighlightFill.current(defaults: defaults), .dim)
 
     let invalid = SnapzyConfigurationImporter.importTOML("""
     schema_version = 1
@@ -266,7 +269,8 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     schema_version = 1
 
     [capture.screenshot.window_highlight]
-    style = "glow"
+    border = "glow"
+    highlight = "border"
     border_width = 20
     tint_opacity = 1.5
     """
@@ -274,14 +278,16 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     let result = SnapzyConfigurationImporter.importTOML(source, defaults: defaults)
 
     XCTAssertTrue(result.hasErrors)
-    XCTAssertNil(defaults.string(forKey: PreferencesKeys.screenshotWindowHighlightStyle))
+    XCTAssertNil(defaults.string(forKey: PreferencesKeys.screenshotWindowBorder))
+    XCTAssertNil(defaults.string(forKey: PreferencesKeys.screenshotWindowHighlight))
     XCTAssertNil(defaults.object(forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth))
     XCTAssertNil(defaults.object(forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity))
   }
 
   func testImportingDefaultDocumentResetsWindowHighlight() {
     let defaults = UserDefaultsFactory.make()
-    defaults.set(WindowHighlightStyle.dim.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    defaults.set(WindowHighlightBorder.none.rawValue, forKey: PreferencesKeys.screenshotWindowBorder)
+    defaults.set(WindowHighlightFill.tint.rawValue, forKey: PreferencesKeys.screenshotWindowHighlight)
     defaults.set(4.0, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
     defaults.set(0.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
     defaults.set(20.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset)

@@ -3574,35 +3574,50 @@ nonisolated enum L10n {
       defaultValue: "Dim the background outside the selection area during capture",
       comment: "Capture preferences setting description"
     )
-    static let windowHighlightStyleTitle = string(
-      "preferences-capture.window-highlight-style-title",
+    static let windowBorderTitle = string(
+      "preferences-capture.window-border-title",
+      defaultValue: "Window border",
+      comment: "Capture preferences setting title"
+    )
+    static let windowBorderDescription = string(
+      "preferences-capture.window-border-description",
+      defaultValue: "The mark drawn around the window under the pointer when choosing a window",
+      comment: "Capture preferences setting description"
+    )
+    static let windowBorderRectangle = string(
+      "preferences-capture.window-border.rectangle",
+      defaultValue: "Rectangle",
+      comment: "Window border option: an outline around the window"
+    )
+    static let windowBorderBrackets = string(
+      "preferences-capture.window-border.brackets",
+      defaultValue: "Corner brackets",
+      comment: "Window border option: L-shaped marks just outside the window's four corners"
+    )
+    static let windowBorderNone = string(
+      "preferences-capture.window-border.none",
+      defaultValue: "None",
+      comment: "Window border option: no mark around the window"
+    )
+    static let windowHighlightTitle = string(
+      "preferences-capture.window-highlight-title",
       defaultValue: "Window highlight",
       comment: "Capture preferences setting title"
     )
-    static let windowHighlightStyleDescription = string(
-      "preferences-capture.window-highlight-style-description",
-      defaultValue: "How the window under the pointer is marked when choosing a window. Border and Corner brackets follow the dim setting above",
+    static let windowHighlightDescription = string(
+      "preferences-capture.window-highlight-description",
+      defaultValue: "How the window under the pointer stands out when choosing a window. Dim outside follows the selection area overlay setting above",
       comment: "Capture preferences setting description"
     )
-    static let windowHighlightStyleBorder = string(
-      "preferences-capture.window-highlight-style.border",
-      defaultValue: "Border",
-      comment: "Window highlight style option: an outline around the window"
+    static let windowHighlightDim = string(
+      "preferences-capture.window-highlight.dim",
+      defaultValue: "Dim outside",
+      comment: "Window highlight option: dim everything except the window"
     )
-    static let windowHighlightStyleDim = string(
-      "preferences-capture.window-highlight-style.dim",
-      defaultValue: "Dim others",
-      comment: "Window highlight style option: dim everything except the window"
-    )
-    static let windowHighlightStyleTint = string(
-      "preferences-capture.window-highlight-style.tint",
-      defaultValue: "Tint",
-      comment: "Window highlight style option: a translucent accent-color fill over the window"
-    )
-    static let windowHighlightStyleBrackets = string(
-      "preferences-capture.window-highlight-style.brackets",
-      defaultValue: "Corner brackets",
-      comment: "Window highlight style option: L-shaped marks just outside the window's four corners"
+    static let windowHighlightTint = string(
+      "preferences-capture.window-highlight.tint",
+      defaultValue: "Tint window",
+      comment: "Window highlight option: a translucent accent-color fill over the window"
     )
     static let autoDetectWindowUnderCursorTitle = string(
       "preferences-capture.auto-detect-window-under-cursor-title",

@@ -156,10 +156,9 @@ final class SnapzyConfigurationServiceTests: XCTestCase {
   func testDefaultDocumentIncludesWindowHighlight() throws {
     let document = try SimpleTOMLParser.parse(SnapzyConfigurationDefaultDocument.toml())
 
-    XCTAssertEqual(
-      document.value(at: "capture", "screenshot", "window_highlight", "style")?.stringValue,
-      WindowHighlightStyle.defaultValue.rawValue
-    )
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border")?.stringValue, "rectangle")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "highlight")?.stringValue, "dim")
+    XCTAssertNil(document.value(at: "capture", "screenshot", "window_highlight", "style"))
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 2)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_opacity")?.doubleValue, 1)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 12)
@@ -170,7 +169,8 @@ final class SnapzyConfigurationServiceTests: XCTestCase {
 
   func testExportRoundTripsWindowHighlight() throws {
     let defaults = UserDefaultsFactory.make()
-    defaults.set(WindowHighlightStyle.brackets.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    defaults.set(WindowHighlightBorder.brackets.rawValue, forKey: PreferencesKeys.screenshotWindowBorder)
+    defaults.set(WindowHighlightFill.tint.rawValue, forKey: PreferencesKeys.screenshotWindowHighlight)
     defaults.set(1.5, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
     defaults.set(0.6, forKey: PreferencesKeys.screenshotWindowHighlightBorderOpacity)
     defaults.set(10.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
@@ -181,7 +181,8 @@ final class SnapzyConfigurationServiceTests: XCTestCase {
     let source = SnapzyConfigurationExporter.exportTOML(defaults: defaults)
     let document = try SimpleTOMLParser.parse(source)
 
-    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "style")?.stringValue, "brackets")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border")?.stringValue, "brackets")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "highlight")?.stringValue, "tint")
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_offset")?.doubleValue, 3)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_length")?.doubleValue, 50)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 1.5)

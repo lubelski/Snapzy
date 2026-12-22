@@ -1,8 +1,8 @@
 //
-//  AreaSelectionWindowHighlightStyleTests.swift
+//  AreaSelectionWindowHighlightTests.swift
 //  SnapzyTests
 //
-//  Unit tests for how the overlay draws a hovered window in each `WindowHighlightStyle`:
+//  Unit tests for how the overlay draws a hovered window for each window border and highlight:
 //  which of the border, dim and tint layers show, and that the shape has rounded corners.
 //  The host window is never shown; the overlay only needs one for coordinate conversion.
 //
@@ -11,9 +11,10 @@ import AppKit
 @testable import Snapzy
 import XCTest
 
-final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase {
+final class AreaSelectionWindowHighlightTests: AreaSelectionOverlayTestCase {
   private var hostWindow: NSWindow!
-  private var originalStyle: Any?
+  private var originalBorder: Any?
+  private var originalHighlight: Any?
 
   /// Screen coordinates. The overlay fills the host window, so the candidate's local rect is
   /// (200, 200, 200, 150).
@@ -31,7 +32,8 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
 
   override func setUp() {
     super.setUp()
-    originalStyle = UserDefaults.standard.object(forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    originalBorder = UserDefaults.standard.object(forKey: PreferencesKeys.screenshotWindowBorder)
+    originalHighlight = UserDefaults.standard.object(forKey: PreferencesKeys.screenshotWindowHighlight)
     hostWindow = NSWindow(
       contentRect: hostWindowFrame,
       styleMask: .borderless,
@@ -49,10 +51,15 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
   }
 
   override func tearDown() {
-    if let originalStyle {
-      UserDefaults.standard.set(originalStyle, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
-    } else {
-      UserDefaults.standard.removeObject(forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    for (key, value) in [
+      (PreferencesKeys.screenshotWindowBorder, originalBorder),
+      (PreferencesKeys.screenshotWindowHighlight, originalHighlight),
+    ] {
+      if let value {
+        UserDefaults.standard.set(value, forKey: key)
+      } else {
+        UserDefaults.standard.removeObject(forKey: key)
+      }
     }
     overlayView.testMouseLocationOverride = nil
     hostWindow.contentView = nil
@@ -61,8 +68,13 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
   }
 
   /// Starts an Application Capture session with the pointer over the candidate window.
-  private func hoverWindow(style: WindowHighlightStyle, showSelectionAreaOverlay: Bool) {
-    UserDefaults.standard.set(style.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+  private func hoverWindow(
+    border: WindowHighlightBorder,
+    highlight: WindowHighlightFill,
+    showSelectionAreaOverlay: Bool
+  ) {
+    UserDefaults.standard.set(border.rawValue, forKey: PreferencesKeys.screenshotWindowBorder)
+    UserDefaults.standard.set(highlight.rawValue, forKey: PreferencesKeys.screenshotWindowHighlight)
     UserDefaults.standard.set(showSelectionAreaOverlay, forKey: PreferencesKeys.screenshotShowSelectionAreaOverlay)
     overlayView.testMouseLocationOverride = insideScreenPoint
     // Reads the preferences, then hit-tests the pointer, as a session start does.
@@ -70,8 +82,8 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
     XCTAssertEqual(overlayView.testHoveredWindowCandidate?.target, candidateTarget)
   }
 
-  func testBorder_withDimOn_showsRoundedBorderAndDimCutout() {
-    hoverWindow(style: .border, showSelectionAreaOverlay: true)
+  func testRectangleDim_withDimOn_showsRoundedBorderAndDimCutout() {
+    hoverWindow(border: .rectangle, highlight: .dim, showSelectionAreaOverlay: true)
 
     let border = overlayView.testSelectionBorderLayer
     XCTAssertFalse(border.isHidden)
@@ -84,8 +96,8 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
     XCTAssertNotNil(overlayView.dimLayer.mask)
   }
 
-  func testBorder_withDimOff_showsBorderOverInsideOverlay() {
-    hoverWindow(style: .border, showSelectionAreaOverlay: false)
+  func testRectangleDim_withDimOff_showsBorderOverInsideOverlay() {
+    hoverWindow(border: .rectangle, highlight: .dim, showSelectionAreaOverlay: false)
 
     XCTAssertFalse(overlayView.testSelectionBorderLayer.isHidden)
     XCTAssertTrue(overlayView.testWindowHighlightTintLayer.isHidden)
@@ -96,18 +108,38 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
     XCTAssertNil(overlayView.dimLayer.mask)
   }
 
-  func testDim_dimsOutsideEvenWithDimPreferenceOff() {
-    hoverWindow(style: .dim, showSelectionAreaOverlay: false)
+  func testNoBorderDim_showsDimCutoutOnly() {
+    hoverWindow(border: .none, highlight: .dim, showSelectionAreaOverlay: true)
 
     XCTAssertTrue(overlayView.testSelectionBorderLayer.isHidden)
-    XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
     XCTAssertTrue(overlayView.testWindowHighlightTintLayer.isHidden)
+    XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
     XCTAssertNotNil(overlayView.dimLayer.backgroundColor)
     XCTAssertNotNil(overlayView.dimLayer.mask)
   }
 
-  func testTint_fillsWindowAndClearsDim() {
-    hoverWindow(style: .tint, showSelectionAreaOverlay: true)
+  func testNoBorderDim_withDimOff_drawsNothing() {
+    hoverWindow(border: .none, highlight: .dim, showSelectionAreaOverlay: false)
+
+    XCTAssertTrue(overlayView.testSelectionBorderLayer.isHidden)
+    XCTAssertTrue(overlayView.testWindowHighlightTintLayer.isHidden)
+    XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
+    XCTAssertNil(overlayView.dimLayer.backgroundColor)
+    XCTAssertNil(overlayView.dimLayer.mask)
+  }
+
+  func testRectangleTint_drawsBorderOverTintWithoutDimEvenWithDimOff() {
+    hoverWindow(border: .rectangle, highlight: .tint, showSelectionAreaOverlay: false)
+
+    XCTAssertFalse(overlayView.testSelectionBorderLayer.isHidden)
+    XCTAssertFalse(overlayView.testWindowHighlightTintLayer.isHidden)
+    XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
+    XCTAssertNil(overlayView.dimLayer.backgroundColor)
+    XCTAssertNil(overlayView.dimLayer.mask)
+  }
+
+  func testNoBorderTint_fillsWindowAndClearsDim() {
+    hoverWindow(border: .none, highlight: .tint, showSelectionAreaOverlay: true)
 
     let tint = overlayView.testWindowHighlightTintLayer
     XCTAssertFalse(tint.isHidden)
@@ -120,7 +152,7 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
   }
 
   func testBrackets_drawRoundCappedBracketsOutsideTheWindowAndDimTheWindowHole() {
-    hoverWindow(style: .brackets, showSelectionAreaOverlay: true)
+    hoverWindow(border: .brackets, highlight: .dim, showSelectionAreaOverlay: true)
 
     let border = overlayView.testSelectionBorderLayer
     XCTAssertFalse(border.isHidden)
@@ -139,7 +171,7 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
   }
 
   func testBrackets_withDimOff_doNotDim() {
-    hoverWindow(style: .brackets, showSelectionAreaOverlay: false)
+    hoverWindow(border: .brackets, highlight: .dim, showSelectionAreaOverlay: false)
 
     XCTAssertFalse(overlayView.testSelectionBorderLayer.isHidden)
     XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
@@ -148,7 +180,7 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
   }
 
   func testLeavingWindowMode_restoresSharedLayers() {
-    hoverWindow(style: .tint, showSelectionAreaOverlay: true)
+    hoverWindow(border: .none, highlight: .tint, showSelectionAreaOverlay: true)
 
     overlayView.setInteractionMode(.manualRegion, resetSelection: false)
 
@@ -158,7 +190,7 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
   }
 
   func testLeavingBracketsForManualMode_restoresSquareCaps() {
-    hoverWindow(style: .brackets, showSelectionAreaOverlay: true)
+    hoverWindow(border: .brackets, highlight: .dim, showSelectionAreaOverlay: true)
 
     overlayView.setInteractionMode(.manualRegion, resetSelection: false)
 

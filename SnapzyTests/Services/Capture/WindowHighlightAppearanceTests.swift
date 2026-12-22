@@ -1,36 +1,53 @@
 //
-//  WindowHighlightStyleTests.swift
+//  WindowHighlightAppearanceTests.swift
 //  SnapzyTests
 //
-//  Unit tests for the window highlight style preference model: defaults, stored-value
-//  resolution, which overlay layers each style uses, and corner radius clamping.
+//  Unit tests for the window border and highlight preference model: defaults, stored-value
+//  resolution, which overlay layers each combination uses, the brackets shape and corner
+//  radius clamping.
 //
 
 import XCTest
 @testable import Snapzy
 
-final class WindowHighlightStyleTests: XCTestCase {
+final class WindowHighlightAppearanceTests: XCTestCase {
+  private typealias Layers = WindowHighlightAppearance.Layers
 
-  func testDefaultIsBorderAndKeepsPreviousLook() {
-    // Upgrading users must see the 2pt white border they had before the preference existed.
-    XCTAssertEqual(WindowHighlightStyle.defaultValue, .border)
+  private func layers(
+    _ border: WindowHighlightBorder,
+    _ highlight: WindowHighlightFill,
+    dimSetting: Bool
+  ) -> Layers {
+    var appearance = WindowHighlightAppearance.default
+    appearance.border = border
+    appearance.highlight = highlight
+    return appearance.layers(showSelectionAreaOverlay: dimSetting)
+  }
+
+  func testDefaultIsRectangleAndDimAndKeepsPreviousLook() {
+    // Upgrading users must see the 2pt white border and dim cutout they had before.
+    XCTAssertEqual(WindowHighlightBorder.defaultValue, .rectangle)
+    XCTAssertEqual(WindowHighlightFill.defaultValue, .dim)
     XCTAssertEqual(WindowHighlightAppearance.default.borderWidth, 2)
     XCTAssertEqual(WindowHighlightAppearance.default.borderOpacity, 1)
   }
 
   func testResolve_fallsBackToDefaultForMissingOrUnknownValues() {
-    XCTAssertEqual(WindowHighlightStyle.resolve("dim"), .dim)
-    XCTAssertEqual(WindowHighlightStyle.resolve("tint"), .tint)
-    XCTAssertEqual(WindowHighlightStyle.resolve("brackets"), .brackets)
-    XCTAssertEqual(WindowHighlightStyle.resolve(nil), .border)
-    XCTAssertEqual(WindowHighlightStyle.resolve("glow"), .border)
+    XCTAssertEqual(WindowHighlightBorder.resolve("brackets"), .brackets)
+    XCTAssertEqual(WindowHighlightBorder.resolve("none"), WindowHighlightBorder.none)
+    XCTAssertEqual(WindowHighlightBorder.resolve(nil), .rectangle)
+    XCTAssertEqual(WindowHighlightBorder.resolve("glow"), .rectangle)
+    XCTAssertEqual(WindowHighlightFill.resolve("tint"), .tint)
+    XCTAssertEqual(WindowHighlightFill.resolve(nil), .dim)
+    XCTAssertEqual(WindowHighlightFill.resolve("border"), .dim)
   }
 
   func testCurrent_readsProvidedDefaultsAndClampsNumbers() {
     let defaults = UserDefaultsFactory.make()
     XCTAssertEqual(WindowHighlightAppearance.current(defaults: defaults), .default)
 
-    defaults.set(WindowHighlightStyle.tint.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    defaults.set(WindowHighlightBorder.brackets.rawValue, forKey: PreferencesKeys.screenshotWindowBorder)
+    defaults.set(WindowHighlightFill.tint.rawValue, forKey: PreferencesKeys.screenshotWindowHighlight)
     defaults.set(-3.0, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
     defaults.set(2.0, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
     defaults.set(500.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
@@ -38,7 +55,8 @@ final class WindowHighlightStyleTests: XCTestCase {
     defaults.set(1.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketLength)
 
     let appearance = WindowHighlightAppearance.current(defaults: defaults)
-    XCTAssertEqual(appearance.style, .tint)
+    XCTAssertEqual(appearance.border, .brackets)
+    XCTAssertEqual(appearance.highlight, .tint)
     XCTAssertEqual(appearance.borderWidth, 0.5)
     XCTAssertEqual(appearance.tintOpacity, 1)
     XCTAssertEqual(appearance.cornerRadius, 40)
@@ -46,17 +64,49 @@ final class WindowHighlightStyleTests: XCTestCase {
     XCTAssertEqual(appearance.bracketLength, 8)
   }
 
-  func testLayers_bracketsFollowDimPreferenceWithoutInsideFill() {
-    var appearance = WindowHighlightAppearance.default
-    appearance.style = .brackets
+  func testLayers_borderChoiceIsIndependentOfHighlight() {
+    for highlight in WindowHighlightFill.allCases {
+      for dimSetting in [true, false] {
+        let rectangle = layers(.rectangle, highlight, dimSetting: dimSetting)
+        XCTAssertTrue(rectangle.showsBorder)
+        XCTAssertFalse(rectangle.showsBrackets)
+
+        let brackets = layers(.brackets, highlight, dimSetting: dimSetting)
+        XCTAssertFalse(brackets.showsBorder)
+        XCTAssertTrue(brackets.showsBrackets)
+        XCTAssertFalse(brackets.showsInsideOverlay)
+
+        let none = layers(.none, highlight, dimSetting: dimSetting)
+        XCTAssertFalse(none.showsBorder)
+        XCTAssertFalse(none.showsBrackets)
+        XCTAssertFalse(none.showsInsideOverlay)
+      }
+    }
+  }
+
+  func testLayers_dimFollowsDimSettingAndRectangleKeepsInsideFillWhenOff() {
     XCTAssertEqual(
-      appearance.layers(showSelectionAreaOverlay: true),
-      .init(showsBorder: false, dimsOutside: true, showsInsideOverlay: false, showsTint: false, showsBrackets: true)
+      layers(.rectangle, .dim, dimSetting: true),
+      Layers(showsBorder: true, dimsOutside: true, showsInsideOverlay: false, showsTint: false)
     )
     XCTAssertEqual(
-      appearance.layers(showSelectionAreaOverlay: false),
-      .init(showsBorder: false, dimsOutside: false, showsInsideOverlay: false, showsTint: false, showsBrackets: true)
+      layers(.rectangle, .dim, dimSetting: false),
+      Layers(showsBorder: true, dimsOutside: false, showsInsideOverlay: true, showsTint: false)
     )
+    XCTAssertTrue(layers(.brackets, .dim, dimSetting: true).dimsOutside)
+    XCTAssertFalse(layers(.brackets, .dim, dimSetting: false).dimsOutside)
+    XCTAssertTrue(layers(.none, .dim, dimSetting: true).dimsOutside)
+  }
+
+  func testLayers_tintIgnoresDimSetting() {
+    for border in WindowHighlightBorder.allCases {
+      for dimSetting in [true, false] {
+        let result = layers(border, .tint, dimSetting: dimSetting)
+        XCTAssertTrue(result.showsTint)
+        XCTAssertFalse(result.dimsOutside)
+        XCTAssertFalse(result.showsInsideOverlay)
+      }
+    }
   }
 
   func testBracketsPath_sitsOutsideTheWindowAndLeavesEdgesOpen() {
@@ -90,37 +140,6 @@ final class WindowHighlightStyleTests: XCTestCase {
 
     XCTAssertFalse(strokeArea.contains(CGPoint(x: outer.midX, y: outer.minY)), "Top brackets must leave a gap")
     XCTAssertFalse(strokeArea.contains(CGPoint(x: outer.midX, y: outer.maxY)), "Bottom brackets must leave a gap")
-  }
-
-  func testLayers_borderFollowsDimPreference() {
-    let border = WindowHighlightAppearance.default
-    XCTAssertEqual(
-      border.layers(showSelectionAreaOverlay: true),
-      .init(showsBorder: true, dimsOutside: true, showsInsideOverlay: false, showsTint: false)
-    )
-    XCTAssertEqual(
-      border.layers(showSelectionAreaOverlay: false),
-      .init(showsBorder: true, dimsOutside: false, showsInsideOverlay: true, showsTint: false)
-    )
-  }
-
-  func testLayers_dimAlwaysDimsAndTintNeverDoes() {
-    var appearance = WindowHighlightAppearance.default
-    appearance.style = .dim
-    for overlay in [true, false] {
-      XCTAssertEqual(
-        appearance.layers(showSelectionAreaOverlay: overlay),
-        .init(showsBorder: false, dimsOutside: true, showsInsideOverlay: false, showsTint: false)
-      )
-    }
-
-    appearance.style = .tint
-    for overlay in [true, false] {
-      XCTAssertEqual(
-        appearance.layers(showSelectionAreaOverlay: overlay),
-        .init(showsBorder: false, dimsOutside: false, showsInsideOverlay: false, showsTint: true)
-      )
-    }
   }
 
   func testCornerRadius_clampsToHalfTheShorterSide() {

@@ -96,7 +96,8 @@ enum SnapzyConfigurationExporter {
 
     let windowHighlight = WindowHighlightAppearance.current(defaults: defaults)
     writer.section("capture.screenshot.window_highlight")
-    writer.value("style", windowHighlight.style.rawValue)
+    writer.value("border", windowHighlight.border.rawValue)
+    writer.value("highlight", windowHighlight.highlight.rawValue)
     writer.value("border_width", Double(windowHighlight.borderWidth))
     writer.value("border_opacity", Double(windowHighlight.borderOpacity))
     writer.value("corner_radius", Double(windowHighlight.cornerRadius))

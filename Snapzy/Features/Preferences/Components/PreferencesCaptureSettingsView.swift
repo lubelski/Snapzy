@@ -59,8 +59,10 @@ struct CaptureSettingsView: View {
   @AppStorage(PreferencesKeys.screenshotLivePassthrough) private var livePassthrough = true
   @State private var livePassthroughAccessibilityGranted = AXIsProcessTrusted()
   @AppStorage(PreferencesKeys.screenshotShowSelectionAreaOverlay) private var showSelectionAreaOverlay = true
-  @AppStorage(PreferencesKeys.screenshotWindowHighlightStyle)
-  private var windowHighlightStyle = WindowHighlightStyle.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotWindowBorder)
+  private var windowBorder = WindowHighlightBorder.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotWindowHighlight)
+  private var windowHighlight = WindowHighlightFill.defaultValue.rawValue
   @AppStorage(PreferencesKeys.screenshotReverseMagnifierZoomDirection) private var reverseMagnifierZoomDirection = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectWindowUnderCursor) private var autoDetectWindowUnderCursor = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectElementUnderCursor) private var autoDetectElementUnderCursor = false
@@ -217,12 +219,25 @@ struct CaptureSettingsView: View {
             }
 
             SettingRow(
-              title: L10n.PreferencesCapture.windowHighlightStyleTitle,
-              description: L10n.PreferencesCapture.windowHighlightStyleDescription
+              title: L10n.PreferencesCapture.windowBorderTitle,
+              description: L10n.PreferencesCapture.windowBorderDescription
             ) {
-              Picker("", selection: $windowHighlightStyle) {
-                ForEach(WindowHighlightStyle.allCases) { style in
-                  Text(style.displayName).tag(style.rawValue)
+              Picker("", selection: $windowBorder) {
+                ForEach(WindowHighlightBorder.allCases) { border in
+                  Text(border.displayName).tag(border.rawValue)
+                }
+              }
+              .labelsHidden()
+              .pickerStyle(.menu)
+            }
+
+            SettingRow(
+              title: L10n.PreferencesCapture.windowHighlightTitle,
+              description: L10n.PreferencesCapture.windowHighlightDescription
+            ) {
+              Picker("", selection: $windowHighlight) {
+                ForEach(WindowHighlightFill.allCases) { highlight in
+                  Text(highlight.displayName).tag(highlight.rawValue)
                 }
               }
               .labelsHidden()

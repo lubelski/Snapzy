@@ -23794,220 +23794,149 @@
         }
       }
     },
-    "preferences-capture.window-highlight-style-description": {
+    "preferences-capture.window-border-description": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie das Fenster unter dem Zeiger bei der Fensterauswahl markiert wird. „Rahmen“ und „Eckklammern“ folgen der Abdunkeln-Einstellung oben"
+            "value": "Die Markierung um das Fenster unter dem Zeiger bei der Fensterauswahl"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How the window under the pointer is marked when choosing a window. Border and Corner brackets follow the dim setting above"
+            "value": "The mark drawn around the window under the pointer when choosing a window"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cómo se marca la ventana bajo el puntero al elegir una ventana. Borde y Esquinas siguen el ajuste de atenuación de arriba"
+            "value": "La marca que rodea la ventana bajo el puntero al elegir una ventana"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manière dont la fenêtre sous le pointeur est signalée lors du choix d'une fenêtre. Bordure et Coins suivent le réglage d'assombrissement ci-dessus"
+            "value": "Le repère tracé autour de la fenêtre sous le pointeur lors du choix d'une fenêtre"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "האופן שבו החלון שמתחת לסמן מסומן בעת בחירת חלון. ״מסגרת״ ו״סוגרי פינות״ פועלים לפי הגדרת העמעום שלמעלה"
+            "value": "הסימון סביב החלון שמתחת לסמן בעת בחירת חלון"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ウインドウを選択するときに、ポインタの下にあるウインドウをどのように示すか。上の暗くする設定に従うのは「枠線」と「四隅のマーク」です"
+            "value": "ウインドウを選択するときに、ポインタの下にあるウインドウの周りに描く印"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "윈도우를 선택할 때 포인터 아래 윈도우를 표시하는 방식. 위의 어둡게 설정은 테두리와 모서리 표시에 적용됩니다"
+            "value": "윈도우를 선택할 때 포인터 아래 윈도우 주위에 그리는 표시"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как отмечается окно под указателем при выборе окна. Настройке затемнения выше следуют «Рамка» и «Уголки»"
+            "value": "Отметка вокруг окна под указателем при выборе окна"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cách đánh dấu cửa sổ dưới con trỏ khi chọn cửa sổ. Viền và Góc khung tuân theo cài đặt làm tối ở trên"
+            "value": "Dấu vẽ quanh cửa sổ dưới con trỏ khi chọn cửa sổ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择窗口时如何标示指针下方的窗口。“边框”和“四角标记”遵循上方的调暗设置"
+            "value": "选择窗口时在指针下方窗口周围绘制的标记"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇視窗時如何標示指標下方的視窗。「邊框」和「四角標記」遵循上方的調暗設定"
+            "value": "選擇視窗時在指標下方視窗周圍繪製的標記"
           }
         }
       }
     },
-    "preferences-capture.window-highlight-style-title": {
+    "preferences-capture.window-border-title": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fenstermarkierung"
+            "value": "Fensterrahmen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Window highlight"
+            "value": "Window border"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resaltado de ventana"
+            "value": "Borde de ventana"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surbrillance de la fenêtre"
+            "value": "Bordure de la fenêtre"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הדגשת חלון"
+            "value": "מסגרת חלון"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ウインドウのハイライト"
+            "value": "ウインドウの枠"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "윈도우 강조 표시"
+            "value": "윈도우 테두리"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подсветка окна"
+            "value": "Рамка окна"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đánh dấu cửa sổ"
+            "value": "Viền cửa sổ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "窗口高亮"
+            "value": "窗口边框"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "視窗醒目標示"
+            "value": "視窗邊框"
           }
         }
       }
     },
-    "preferences-capture.window-highlight-style.border": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rahmen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Border"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Borde"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bordure"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מסגרת"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "枠線"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "테두리"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Рамка"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Viền"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "边框"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "邊框"
-          }
-        }
-      }
-    },
-    "preferences-capture.window-highlight-style.brackets": {
+    "preferences-capture.window-border.brackets": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -24078,144 +24007,428 @@
         }
       }
     },
-    "preferences-capture.window-highlight-style.dim": {
+    "preferences-capture.window-border.none": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rest abdunkeln"
+            "value": "Keiner"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dim others"
+            "value": "None"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atenuar el resto"
+            "value": "Ninguno"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assombrir le reste"
+            "value": "Aucune"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "עמעום השאר"
+            "value": "ללא"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ほかを暗くする"
+            "value": "なし"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나머지 어둡게"
+            "value": "없음"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Затемнить остальное"
+            "value": "Нет"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Làm tối phần còn lại"
+            "value": "Không"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "调暗其他区域"
+            "value": "无"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "調暗其他區域"
+            "value": "無"
           }
         }
       }
     },
-    "preferences-capture.window-highlight-style.tint": {
+    "preferences-capture.window-border.rectangle": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einfärben"
+            "value": "Rechteck"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tint"
+            "value": "Rectangle"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tinte"
+            "value": "Rectángulo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teinte"
+            "value": "Rectangle"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "גוון"
+            "value": "מלבן"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "色付け"
+            "value": "長方形"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "색조"
+            "value": "사각형"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оттенок"
+            "value": "Прямоугольник"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phủ màu"
+            "value": "Hình chữ nhật"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "着色"
+            "value": "矩形"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "著色"
+            "value": "矩形"
+          }
+        }
+      }
+    },
+    "preferences-capture.window-highlight-description": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie sich das Fenster unter dem Zeiger bei der Fensterauswahl abhebt. „Außen abdunkeln“ folgt der Einstellung für die Auswahlbereich-Überlagerung oben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How the window under the pointer stands out when choosing a window. Dim outside follows the selection area overlay setting above"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo destaca la ventana bajo el puntero al elegir una ventana. Atenuar fuera sigue el ajuste de superposición del área de selección de arriba"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manière dont la fenêtre sous le pointeur se distingue lors du choix d'une fenêtre. Assombrir autour suit le réglage de superposition de la zone de sélection ci-dessus"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האופן שבו החלון שמתחת לסמן בולט בעת בחירת חלון. ״עמעום מסביב״ פועל לפי הגדרת שכבת אזור הבחירה שלמעלה"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウを選択するときに、ポインタの下にあるウインドウをどう目立たせるか。「外側を暗くする」は上の選択領域オーバーレイの設定に従います"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우를 선택할 때 포인터 아래 윈도우를 돋보이게 하는 방식. 바깥 어둡게는 위의 선택 영역 오버레이 설정을 따릅니다"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как выделяется окно под указателем при выборе окна. «Затемнить вокруг» следует настройке наложения области выбора выше"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cách cửa sổ dưới con trỏ nổi bật khi chọn cửa sổ. Làm tối bên ngoài tuân theo cài đặt lớp phủ vùng chọn ở trên"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择窗口时如何突出显示指针下方的窗口。“调暗外部”遵循上方的选择区域遮罩设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇視窗時如何突顯指標下方的視窗。「調暗外部」遵循上方的選擇區域遮罩設定"
+          }
+        }
+      }
+    },
+    "preferences-capture.window-highlight-title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fensterhervorhebung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window highlight"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resaltado de ventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise en évidence de la fenêtre"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הדגשת חלון"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウの強調"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 강조"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выделение окна"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm nổi bật cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口突出显示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗突顯"
+          }
+        }
+      }
+    },
+    "preferences-capture.window-highlight.dim": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Außen abdunkeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim outside"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atenuar fuera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assombrir autour"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עמעום מסביב"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外側を暗くする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바깥 어둡게"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Затемнить вокруг"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm tối bên ngoài"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调暗外部"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "調暗外部"
+          }
+        }
+      }
+    },
+    "preferences-capture.window-highlight.tint": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fenster einfärben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tint window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teñir ventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teinter la fenêtre"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גוון לחלון"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウに色付け"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우 색조"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тонировать окно"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phủ màu cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为窗口着色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為視窗著色"
           }
         }
       }

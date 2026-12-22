@@ -4654,7 +4654,7 @@ final class AreaSelectionOverlayView: NSView {
     }
   }
 
-  /// Draw the hovered window's highlight in the user's `WindowHighlightStyle`, with rounded
+  /// Draw the hovered window's border and highlight from `WindowHighlightAppearance`, with rounded
   /// corners that roughly follow the window's own.
   private func renderWindowHighlight(localRect: CGRect) {
     guard !localRect.isEmpty else {

@@ -275,11 +275,18 @@ enum SnapzyConfigurationImporter {
       defaults.set($0, forKey: PreferencesKeys.captureIncludeWindowShadow)
     }
     collectEnumString(
-      &reader, "capture", "screenshot", "window_highlight", "style",
-      allowed: WindowHighlightStyle.allCases.map(\.rawValue),
+      &reader, "capture", "screenshot", "window_highlight", "border",
+      allowed: WindowHighlightBorder.allCases.map(\.rawValue),
       mutations: &mutations
     ) {
-      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowBorder)
+    }
+    collectEnumString(
+      &reader, "capture", "screenshot", "window_highlight", "highlight",
+      allowed: WindowHighlightFill.allCases.map(\.rawValue),
+      mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlight)
     }
     collectDouble(
       &reader, "capture", "screenshot", "window_highlight", "border_width",
