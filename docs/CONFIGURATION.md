@@ -256,13 +256,14 @@ magnifier_size = "medium"
 include_window_shadow = true
 
 [capture.screenshot.window_highlight]
-style = "border" # "border" | "dim" | "tint" | "brackets" — how the window under the pointer is marked
-border_width = 2.0 # border and brackets stroke, 0.5–8 pt
-border_opacity = 1.0 # border and brackets stroke opacity, 0–1
+border = "rectangle" # "rectangle" | "brackets" | "none" — the mark around the window under the pointer
+highlight = "dim" # "dim" (dim outside, follows show_selection_area_overlay) | "tint" (tint the window)
+border_width = 2.0 # rectangle and brackets stroke, 0.5–8 pt
+border_opacity = 1.0 # rectangle and brackets stroke opacity, 0–1
 corner_radius = 12.0 # highlight corner radius, 0–40 pt (full-screen windows stay square)
-tint_opacity = 0.25 # tint style accent-colour fill opacity, 0–1
-bracket_offset = 6.0 # brackets style: distance outside the window, 0–24 pt
-bracket_length = 28.0 # brackets style: arm length past each corner, 8–80 pt
+tint_opacity = 0.25 # tint highlight accent-colour fill opacity, 0–1
+bracket_offset = 6.0 # brackets border: distance outside the window, 0–24 pt
+bracket_length = 28.0 # brackets border: arm length past each corner, 8–80 pt
 
 [capture.ocr]
 success_notification = true
