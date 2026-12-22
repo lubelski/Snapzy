@@ -94,6 +94,14 @@ enum SnapzyConfigurationExporter {
     writer.value("magnifier_size", MagnifierSizeOption.current(defaults: defaults).rawValue)
     writer.value("include_window_shadow", defaults.boolValue(PreferencesKeys.captureIncludeWindowShadow, default: WindowShadowPreference.defaultIncludeShadow))
 
+    let windowHighlight = WindowHighlightAppearance.current(defaults: defaults)
+    writer.section("capture.screenshot.window_highlight")
+    writer.value("style", windowHighlight.style.rawValue)
+    writer.value("border_width", Double(windowHighlight.borderWidth))
+    writer.value("border_opacity", Double(windowHighlight.borderOpacity))
+    writer.value("corner_radius", Double(windowHighlight.cornerRadius))
+    writer.value("tint_opacity", Double(windowHighlight.tintOpacity))
+
     writer.section("capture.scrolling")
     writer.value("show_hints", defaults.boolValue(PreferencesKeys.scrollingCaptureShowHints, default: true))
 

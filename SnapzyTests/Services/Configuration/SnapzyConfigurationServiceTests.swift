@@ -153,6 +153,43 @@ final class SnapzyConfigurationServiceTests: XCTestCase {
     XCTAssertEqual(document.value(at: "capture", "screenshot", "magnifier_size")?.stringValue, "small")
   }
 
+  func testDefaultDocumentIncludesWindowHighlight() throws {
+    let document = try SimpleTOMLParser.parse(SnapzyConfigurationDefaultDocument.toml())
+
+    XCTAssertEqual(
+      document.value(at: "capture", "screenshot", "window_highlight", "style")?.stringValue,
+      WindowHighlightStyle.defaultValue.rawValue
+    )
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 2)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_opacity")?.doubleValue, 1)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 12)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "tint_opacity")?.doubleValue, 0.25)
+  }
+
+  func testExportRoundTripsWindowHighlight() throws {
+    let defaults = UserDefaultsFactory.make()
+    defaults.set(WindowHighlightStyle.dim.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    defaults.set(1.5, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
+    defaults.set(0.6, forKey: PreferencesKeys.screenshotWindowHighlightBorderOpacity)
+    defaults.set(10.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
+    defaults.set(0.4, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
+
+    let source = SnapzyConfigurationExporter.exportTOML(defaults: defaults)
+    let document = try SimpleTOMLParser.parse(source)
+
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "style")?.stringValue, "dim")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 1.5)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 10)
+
+    let imported = UserDefaultsFactory.make()
+    let result = SnapzyConfigurationImporter.importTOML(source, defaults: imported)
+    XCTAssertFalse(result.hasErrors)
+    XCTAssertEqual(
+      WindowHighlightAppearance.current(defaults: imported),
+      WindowHighlightAppearance.current(defaults: defaults)
+    )
+  }
+
   func testExportIncludesQuickAccessSoundSetting() throws {
     let defaults = UserDefaultsFactory.make()
     defaults.set(false, forKey: PreferencesKeys.quickAccessPlaySounds)

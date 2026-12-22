@@ -274,6 +274,37 @@ enum SnapzyConfigurationImporter {
     collectBool(&reader, "capture", "screenshot", "include_window_shadow", mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.captureIncludeWindowShadow)
     }
+    collectEnumString(
+      &reader, "capture", "screenshot", "window_highlight", "style",
+      allowed: WindowHighlightStyle.allCases.map(\.rawValue),
+      mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "border_width",
+      range: WindowHighlightAppearance.borderWidthRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "border_opacity",
+      range: WindowHighlightAppearance.opacityRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBorderOpacity)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "corner_radius",
+      range: WindowHighlightAppearance.cornerRadiusRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "tint_opacity",
+      range: WindowHighlightAppearance.opacityRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
+    }
     collectBool(&reader, "capture", "scrolling", "show_hints", mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.scrollingCaptureShowHints)
     }

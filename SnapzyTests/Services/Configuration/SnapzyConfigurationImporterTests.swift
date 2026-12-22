@@ -209,6 +209,61 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     XCTAssertEqual(defaults.string(forKey: PreferencesKeys.screenshotMagnifierSize), "medium")
   }
 
+  func testImportAppliesWindowHighlight() {
+    let defaults = UserDefaultsFactory.make()
+    let source = """
+    schema_version = 1
+
+    [capture.screenshot.window_highlight]
+    style = "tint"
+    border_width = 1
+    border_opacity = 0.5
+    corner_radius = 16.0
+    tint_opacity = 0.3
+    """
+
+    let result = SnapzyConfigurationImporter.importTOML(source, defaults: defaults)
+
+    XCTAssertFalse(result.hasErrors)
+    let appearance = WindowHighlightAppearance.current(defaults: defaults)
+    XCTAssertEqual(appearance.style, .tint)
+    XCTAssertEqual(appearance.borderWidth, 1)
+    XCTAssertEqual(appearance.borderOpacity, 0.5)
+    XCTAssertEqual(appearance.cornerRadius, 16)
+    XCTAssertEqual(appearance.tintOpacity, 0.3)
+  }
+
+  func testImportRejectsInvalidWindowHighlightValues() {
+    let defaults = UserDefaultsFactory.make()
+    let source = """
+    schema_version = 1
+
+    [capture.screenshot.window_highlight]
+    style = "glow"
+    border_width = 20
+    tint_opacity = 1.5
+    """
+
+    let result = SnapzyConfigurationImporter.importTOML(source, defaults: defaults)
+
+    XCTAssertTrue(result.hasErrors)
+    XCTAssertNil(defaults.string(forKey: PreferencesKeys.screenshotWindowHighlightStyle))
+    XCTAssertNil(defaults.object(forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth))
+    XCTAssertNil(defaults.object(forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity))
+  }
+
+  func testImportingDefaultDocumentResetsWindowHighlight() {
+    let defaults = UserDefaultsFactory.make()
+    defaults.set(WindowHighlightStyle.dim.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    defaults.set(4.0, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
+    defaults.set(0.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
+
+    let result = SnapzyConfigurationImporter.importTOML(SnapzyConfigurationDefaultDocument.toml(), defaults: defaults)
+
+    XCTAssertFalse(result.hasErrors)
+    XCTAssertEqual(WindowHighlightAppearance.current(defaults: defaults), .default)
+  }
+
   func testImportRejectsUnsupportedSchemaBeforeMutatingDefaults() {
     let defaults = UserDefaultsFactory.make()
     defaults.set("png", forKey: PreferencesKeys.screenshotFormat)

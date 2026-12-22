@@ -71,6 +71,13 @@ enum SnapzyConfigurationDefaultDocument {
     writer.value("magnifier_size", MagnifierSizeOption.defaultValue.rawValue)
     writer.value("include_window_shadow", WindowShadowPreference.defaultIncludeShadow)
 
+    writer.section("capture.screenshot.window_highlight")
+    writer.value("style", WindowHighlightStyle.defaultValue.rawValue)
+    writer.value("border_width", Double(WindowHighlightAppearance.defaultBorderWidth))
+    writer.value("border_opacity", Double(WindowHighlightAppearance.defaultBorderOpacity))
+    writer.value("corner_radius", Double(WindowHighlightAppearance.defaultCornerRadius))
+    writer.value("tint_opacity", Double(WindowHighlightAppearance.defaultTintOpacity))
+
     writer.section("capture.scrolling")
     writer.value("show_hints", true)
 

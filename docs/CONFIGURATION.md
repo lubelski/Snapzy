@@ -255,6 +255,13 @@ show_magnifier_color_panel = true
 magnifier_size = "medium"
 include_window_shadow = true
 
+[capture.screenshot.window_highlight]
+style = "border" # "border" | "dim" | "tint" — how the window under the pointer is marked
+border_width = 2.0 # border style stroke, 0.5–8 pt
+border_opacity = 1.0 # border style stroke opacity, 0–1
+corner_radius = 12.0 # highlight corner radius, 0–40 pt (full-screen windows stay square)
+tint_opacity = 0.25 # tint style accent-colour fill opacity, 0–1
+
 [capture.ocr]
 success_notification = true
 selected_model = "builtin"
