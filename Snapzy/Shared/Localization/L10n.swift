@@ -3574,6 +3574,31 @@ nonisolated enum L10n {
       defaultValue: "Dim the background outside the selection area during capture",
       comment: "Capture preferences setting description"
     )
+    static let windowHighlightStyleTitle = string(
+      "preferences-capture.window-highlight-style-title",
+      defaultValue: "Window highlight",
+      comment: "Capture preferences setting title"
+    )
+    static let windowHighlightStyleDescription = string(
+      "preferences-capture.window-highlight-style-description",
+      defaultValue: "How the window under the pointer is marked when choosing a window. Only Border follows the dim setting above",
+      comment: "Capture preferences setting description"
+    )
+    static let windowHighlightStyleBorder = string(
+      "preferences-capture.window-highlight-style.border",
+      defaultValue: "Border",
+      comment: "Window highlight style option: an outline around the window"
+    )
+    static let windowHighlightStyleDim = string(
+      "preferences-capture.window-highlight-style.dim",
+      defaultValue: "Dim others",
+      comment: "Window highlight style option: dim everything except the window"
+    )
+    static let windowHighlightStyleTint = string(
+      "preferences-capture.window-highlight-style.tint",
+      defaultValue: "Tint",
+      comment: "Window highlight style option: a translucent accent-color fill over the window"
+    )
     static let autoDetectWindowUnderCursorTitle = string(
       "preferences-capture.auto-detect-window-under-cursor-title",
       defaultValue: "Automatically detect window under cursor",
