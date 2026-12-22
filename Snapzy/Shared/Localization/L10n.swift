@@ -3576,12 +3576,12 @@ nonisolated enum L10n {
     )
     static let windowBorderTitle = string(
       "preferences-capture.window-border-title",
-      defaultValue: "Window border",
+      defaultValue: "Selected app window border",
       comment: "Capture preferences setting title"
     )
     static let windowBorderDescription = string(
       "preferences-capture.window-border-description",
-      defaultValue: "The mark drawn around the window under the pointer when choosing a window",
+      defaultValue: "The line drawn around the window under the pointer when choosing a window",
       comment: "Capture preferences setting description"
     )
     static let windowBorderRectangle = string(
@@ -3599,25 +3599,15 @@ nonisolated enum L10n {
       defaultValue: "None",
       comment: "Window border option: no mark around the window"
     )
-    static let windowHighlightTitle = string(
-      "preferences-capture.window-highlight-title",
-      defaultValue: "Window highlight",
+    static let tintSelectedAppTitle = string(
+      "preferences-capture.tint-selected-app-title",
+      defaultValue: "Tint selected app",
       comment: "Capture preferences setting title"
     )
-    static let windowHighlightDescription = string(
-      "preferences-capture.window-highlight-description",
-      defaultValue: "How the window under the pointer stands out when choosing a window. Dim outside follows the selection area overlay setting above",
+    static let tintSelectedAppDescription = string(
+      "preferences-capture.tint-selected-app-description",
+      defaultValue: "Cover the window under the pointer with a light accent color when choosing a window",
       comment: "Capture preferences setting description"
-    )
-    static let windowHighlightDim = string(
-      "preferences-capture.window-highlight.dim",
-      defaultValue: "Dim outside",
-      comment: "Window highlight option: dim everything except the window"
-    )
-    static let windowHighlightTint = string(
-      "preferences-capture.window-highlight.tint",
-      defaultValue: "Tint window",
-      comment: "Window highlight option: a translucent accent-color fill over the window"
     )
     static let autoDetectWindowUnderCursorTitle = string(
       "preferences-capture.auto-detect-window-under-cursor-title",

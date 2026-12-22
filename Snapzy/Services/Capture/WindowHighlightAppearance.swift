@@ -3,9 +3,10 @@
 //  Snapzy
 //
 //  How the capture overlay marks the window under the pointer while choosing a window
-//  (Application Capture, or "automatically detect window under cursor"): a border choice and
-//  a highlight choice, stored as raw values under `PreferencesKeys.screenshotWindowBorder` and
-//  `PreferencesKeys.screenshotWindowHighlight`, plus config-file-only numbers that tune them.
+//  (Application Capture, or "automatically detect window under cursor"): a border choice stored
+//  under `PreferencesKeys.screenshotWindowBorder`, an accent tint switch under
+//  `PreferencesKeys.screenshotTintSelectedApp`, and config-file-only numbers that tune them.
+//  Dimming outside the window is the existing "Show selection area overlay" preference.
 //
 
 import CoreGraphics
@@ -42,52 +43,25 @@ enum WindowHighlightBorder: String, CaseIterable, Identifiable {
   }
 }
 
-/// How the hovered window is set apart from the rest of the screen.
-enum WindowHighlightFill: String, CaseIterable, Identifiable {
-  /// Dim everything outside the window, when "Show selection area overlay" is on.
-  case dim
-  /// A translucent accent-colour fill over the window and no dimming, like the built-in
-  /// macOS window capture.
-  case tint
-
-  static let defaultValue: WindowHighlightFill = .dim
-
-  var id: String { rawValue }
-
-  var displayName: String {
-    switch self {
-    case .dim: return L10n.PreferencesCapture.windowHighlightDim
-    case .tint: return L10n.PreferencesCapture.windowHighlightTint
-    }
-  }
-
-  /// Unset or unknown stored values (hand-edited defaults) fall back to the default.
-  static func resolve(_ rawValue: String?) -> WindowHighlightFill {
-    rawValue.flatMap(WindowHighlightFill.init(rawValue:)) ?? defaultValue
-  }
-
-  static func current(defaults: UserDefaults = .standard) -> WindowHighlightFill {
-    resolve(defaults.string(forKey: PreferencesKeys.screenshotWindowHighlight))
-  }
-}
-
-/// The window border and highlight plus the numbers that tune them, read once per capture session.
+/// The window border and tint plus the numbers that tune them, read once per capture session.
 struct WindowHighlightAppearance: Equatable {
   var border: WindowHighlightBorder
-  var highlight: WindowHighlightFill
+  /// A translucent accent-colour fill over the window, like the built-in macOS window capture.
+  var tint: Bool
   /// Stroke width of the `rectangle` and `brackets` borders, in points.
   var borderWidth: CGFloat
   /// Opacity of the `rectangle` and `brackets` borders' white stroke.
   var borderOpacity: CGFloat
   /// Corner radius of the highlight shape, in points, before clamping to the window's size.
   var cornerRadius: CGFloat
-  /// Opacity of the `tint` highlight's accent-colour fill.
+  /// Opacity of the tint's accent-colour fill.
   var tintOpacity: CGFloat
   /// How far outside the window the `brackets` border draws, in points.
   var bracketOffset: CGFloat
   /// Length of each straight bracket arm past its elbow, in points, before clamping.
   var bracketLength: CGFloat
 
+  static let defaultTint = false
   static let defaultBorderWidth: CGFloat = 2
   static let defaultBorderOpacity: CGFloat = 1
   /// macOS has no public API for a window's corner radius. 12pt is the radius the Capture
@@ -107,7 +81,7 @@ struct WindowHighlightAppearance: Equatable {
 
   static let `default` = WindowHighlightAppearance(
     border: .defaultValue,
-    highlight: .defaultValue,
+    tint: defaultTint,
     borderWidth: defaultBorderWidth,
     borderOpacity: defaultBorderOpacity,
     cornerRadius: defaultCornerRadius,
@@ -123,7 +97,7 @@ struct WindowHighlightAppearance: Equatable {
     }
     return WindowHighlightAppearance(
       border: .current(defaults: defaults),
-      highlight: .current(defaults: defaults),
+      tint: defaults.object(forKey: PreferencesKeys.screenshotTintSelectedApp) as? Bool ?? defaultTint,
       borderWidth: number(PreferencesKeys.screenshotWindowHighlightBorderWidth, default: defaultBorderWidth, range: borderWidthRange),
       borderOpacity: number(PreferencesKeys.screenshotWindowHighlightBorderOpacity, default: defaultBorderOpacity, range: opacityRange),
       cornerRadius: number(PreferencesKeys.screenshotWindowHighlightCornerRadius, default: defaultCornerRadius, range: cornerRadiusRange),
@@ -145,16 +119,15 @@ struct WindowHighlightAppearance: Equatable {
     var showsBrackets: Bool = false
   }
 
-  /// `showSelectionAreaOverlay` is the "dim the background" preference: with it off, the `dim`
-  /// highlight draws nothing and a `rectangle` border gets the faint inside fill instead, as a
-  /// region drag does. `tint` ignores it.
+  /// `showSelectionAreaOverlay` is the "dim the background" preference, which dims around the
+  /// hovered window as it does around a region drag. With it off, a `rectangle` border gets the
+  /// faint inside fill, as a region drag does, unless the tint already covers the window.
   func layers(showSelectionAreaOverlay: Bool) -> Layers {
-    let dims = highlight == .dim && showSelectionAreaOverlay
-    return Layers(
+    Layers(
       showsBorder: border == .rectangle,
-      dimsOutside: dims,
-      showsInsideOverlay: border == .rectangle && highlight == .dim && !showSelectionAreaOverlay,
-      showsTint: highlight == .tint,
+      dimsOutside: showSelectionAreaOverlay,
+      showsInsideOverlay: border == .rectangle && !showSelectionAreaOverlay && !tint,
+      showsTint: tint,
       showsBrackets: border == .brackets
     )
   }

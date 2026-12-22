@@ -73,7 +73,7 @@ enum SnapzyConfigurationDefaultDocument {
 
     writer.section("capture.screenshot.window_highlight")
     writer.value("border", WindowHighlightBorder.defaultValue.rawValue)
-    writer.value("highlight", WindowHighlightFill.defaultValue.rawValue)
+    writer.value("tint", WindowHighlightAppearance.defaultTint)
     writer.value("border_width", Double(WindowHighlightAppearance.defaultBorderWidth))
     writer.value("border_opacity", Double(WindowHighlightAppearance.defaultBorderOpacity))
     writer.value("corner_radius", Double(WindowHighlightAppearance.defaultCornerRadius))

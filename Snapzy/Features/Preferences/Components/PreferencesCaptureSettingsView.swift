@@ -61,8 +61,8 @@ struct CaptureSettingsView: View {
   @AppStorage(PreferencesKeys.screenshotShowSelectionAreaOverlay) private var showSelectionAreaOverlay = true
   @AppStorage(PreferencesKeys.screenshotWindowBorder)
   private var windowBorder = WindowHighlightBorder.defaultValue.rawValue
-  @AppStorage(PreferencesKeys.screenshotWindowHighlight)
-  private var windowHighlight = WindowHighlightFill.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotTintSelectedApp)
+  private var tintSelectedApp = WindowHighlightAppearance.defaultTint
   @AppStorage(PreferencesKeys.screenshotReverseMagnifierZoomDirection) private var reverseMagnifierZoomDirection = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectWindowUnderCursor) private var autoDetectWindowUnderCursor = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectElementUnderCursor) private var autoDetectElementUnderCursor = false
@@ -232,16 +232,11 @@ struct CaptureSettingsView: View {
             }
 
             SettingRow(
-              title: L10n.PreferencesCapture.windowHighlightTitle,
-              description: L10n.PreferencesCapture.windowHighlightDescription
+              title: L10n.PreferencesCapture.tintSelectedAppTitle,
+              description: L10n.PreferencesCapture.tintSelectedAppDescription
             ) {
-              Picker("", selection: $windowHighlight) {
-                ForEach(WindowHighlightFill.allCases) { highlight in
-                  Text(highlight.displayName).tag(highlight.rawValue)
-                }
-              }
-              .labelsHidden()
-              .pickerStyle(.menu)
+              Toggle("", isOn: $tintSelectedApp)
+                .labelsHidden()
             }
 
             SettingRow(

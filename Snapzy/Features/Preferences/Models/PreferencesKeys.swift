@@ -84,8 +84,8 @@ enum PreferencesKeys {
   static let screenshotShowSelectionAreaOverlay = "screenshot.showSelectionAreaOverlay"
   /// `WindowHighlightBorder` raw value: the mark around the window under the pointer.
   static let screenshotWindowBorder = "screenshot.windowBorder"
-  /// `WindowHighlightFill` raw value: dim outside the window under the pointer, or tint it.
-  static let screenshotWindowHighlight = "screenshot.windowHighlight"
+  /// Whether the window under the pointer gets an accent-colour tint while choosing a window.
+  static let screenshotTintSelectedApp = "screenshot.tintSelectedApp"
   /// Config-file-only numbers that tune the window highlight (see `WindowHighlightAppearance`).
   static let screenshotWindowHighlightBorderWidth = "screenshot.windowHighlightBorderWidth"
   static let screenshotWindowHighlightBorderOpacity = "screenshot.windowHighlightBorderOpacity"
