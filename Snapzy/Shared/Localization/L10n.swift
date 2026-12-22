@@ -3581,7 +3581,7 @@ nonisolated enum L10n {
     )
     static let windowHighlightStyleDescription = string(
       "preferences-capture.window-highlight-style-description",
-      defaultValue: "How the window under the pointer is marked when choosing a window. Only Border follows the dim setting above",
+      defaultValue: "How the window under the pointer is marked when choosing a window. Border and Corner brackets follow the dim setting above",
       comment: "Capture preferences setting description"
     )
     static let windowHighlightStyleBorder = string(
@@ -3598,6 +3598,11 @@ nonisolated enum L10n {
       "preferences-capture.window-highlight-style.tint",
       defaultValue: "Tint",
       comment: "Window highlight style option: a translucent accent-color fill over the window"
+    )
+    static let windowHighlightStyleBrackets = string(
+      "preferences-capture.window-highlight-style.brackets",
+      defaultValue: "Corner brackets",
+      comment: "Window highlight style option: L-shaped marks just outside the window's four corners"
     )
     static let autoDetectWindowUnderCursorTitle = string(
       "preferences-capture.auto-detect-window-under-cursor-title",

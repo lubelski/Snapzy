@@ -89,6 +89,8 @@ enum PreferencesKeys {
   static let screenshotWindowHighlightBorderOpacity = "screenshot.windowHighlightBorderOpacity"
   static let screenshotWindowHighlightCornerRadius = "screenshot.windowHighlightCornerRadius"
   static let screenshotWindowHighlightTintOpacity = "screenshot.windowHighlightTintOpacity"
+  static let screenshotWindowHighlightBracketOffset = "screenshot.windowHighlightBracketOffset"
+  static let screenshotWindowHighlightBracketLength = "screenshot.windowHighlightBracketLength"
   static let screenshotReverseMagnifierZoomDirection = "screenshot.reverseMagnifierZoomDirection"
   static let screenshotAutoDetectWindowUnderCursor = "screenshot.autoDetectWindowUnderCursor"
   static let screenshotAutoDetectElementUnderCursor = "screenshot.autoDetectElementUnderCursor"

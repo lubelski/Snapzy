@@ -20,6 +20,9 @@ enum WindowHighlightStyle: String, CaseIterable, Identifiable {
   /// A translucent accent-colour fill over the window and no dimming, like the built-in
   /// macOS window capture.
   case tint
+  /// Four corner brackets just outside the window, with nothing along the edges between
+  /// them; dims like `border`.
+  case brackets
 
   static let defaultValue: WindowHighlightStyle = .border
 
@@ -30,6 +33,7 @@ enum WindowHighlightStyle: String, CaseIterable, Identifiable {
     case .border: return L10n.PreferencesCapture.windowHighlightStyleBorder
     case .dim: return L10n.PreferencesCapture.windowHighlightStyleDim
     case .tint: return L10n.PreferencesCapture.windowHighlightStyleTint
+    case .brackets: return L10n.PreferencesCapture.windowHighlightStyleBrackets
     }
   }
 
@@ -46,14 +50,18 @@ enum WindowHighlightStyle: String, CaseIterable, Identifiable {
 /// The window highlight style plus the numbers that tune it, read once per capture session.
 struct WindowHighlightAppearance: Equatable {
   var style: WindowHighlightStyle
-  /// Stroke width of the `border` style, in points.
+  /// Stroke width of the `border` and `brackets` styles, in points.
   var borderWidth: CGFloat
-  /// Opacity of the `border` style's white stroke.
+  /// Opacity of the `border` and `brackets` styles' white stroke.
   var borderOpacity: CGFloat
   /// Corner radius of the highlight shape, in points, before clamping to the window's size.
   var cornerRadius: CGFloat
   /// Opacity of the `tint` style's accent-colour fill.
   var tintOpacity: CGFloat
+  /// How far outside the window the `brackets` style draws, in points.
+  var bracketOffset: CGFloat
+  /// Length of each straight bracket arm past its elbow, in points, before clamping.
+  var bracketLength: CGFloat
 
   static let defaultBorderWidth: CGFloat = 2
   static let defaultBorderOpacity: CGFloat = 1
@@ -61,19 +69,25 @@ struct WindowHighlightAppearance: Equatable {
   /// settings preview already uses to mimic a macOS 26 window; tune it with `corner_radius`.
   static let defaultCornerRadius: CGFloat = 12
   static let defaultTintOpacity: CGFloat = 0.25
+  static let defaultBracketOffset: CGFloat = 6
+  static let defaultBracketLength: CGFloat = 28
 
   /// Accepted ranges, shared by the config importer and by `current(defaults:)` so a
   /// hand-edited default can't produce a negative width or an opacity above 1.
   static let borderWidthRange: ClosedRange<Double> = 0.5...8
   static let opacityRange: ClosedRange<Double> = 0...1
   static let cornerRadiusRange: ClosedRange<Double> = 0...40
+  static let bracketOffsetRange: ClosedRange<Double> = 0...24
+  static let bracketLengthRange: ClosedRange<Double> = 8...80
 
   static let `default` = WindowHighlightAppearance(
     style: .defaultValue,
     borderWidth: defaultBorderWidth,
     borderOpacity: defaultBorderOpacity,
     cornerRadius: defaultCornerRadius,
-    tintOpacity: defaultTintOpacity
+    tintOpacity: defaultTintOpacity,
+    bracketOffset: defaultBracketOffset,
+    bracketLength: defaultBracketLength
   )
 
   static func current(defaults: UserDefaults = .standard) -> WindowHighlightAppearance {
@@ -86,7 +100,9 @@ struct WindowHighlightAppearance: Equatable {
       borderWidth: number(PreferencesKeys.screenshotWindowHighlightBorderWidth, default: defaultBorderWidth, range: borderWidthRange),
       borderOpacity: number(PreferencesKeys.screenshotWindowHighlightBorderOpacity, default: defaultBorderOpacity, range: opacityRange),
       cornerRadius: number(PreferencesKeys.screenshotWindowHighlightCornerRadius, default: defaultCornerRadius, range: cornerRadiusRange),
-      tintOpacity: number(PreferencesKeys.screenshotWindowHighlightTintOpacity, default: defaultTintOpacity, range: opacityRange)
+      tintOpacity: number(PreferencesKeys.screenshotWindowHighlightTintOpacity, default: defaultTintOpacity, range: opacityRange),
+      bracketOffset: number(PreferencesKeys.screenshotWindowHighlightBracketOffset, default: defaultBracketOffset, range: bracketOffsetRange),
+      bracketLength: number(PreferencesKeys.screenshotWindowHighlightBracketLength, default: defaultBracketLength, range: bracketLengthRange)
     )
   }
 
@@ -98,10 +114,12 @@ struct WindowHighlightAppearance: Equatable {
     /// outside, so a white border still reads on light content.
     var showsInsideOverlay: Bool
     var showsTint: Bool
+    /// The white stroke traces `bracketsPath` instead of the window's outline.
+    var showsBrackets: Bool = false
   }
 
-  /// `showSelectionAreaOverlay` is the "dim the background" preference. Only `border` follows
-  /// it; `dim` always dims and `tint` never does.
+  /// `showSelectionAreaOverlay` is the "dim the background" preference. `border` and
+  /// `brackets` follow it; `dim` always dims and `tint` never does.
   func layers(showSelectionAreaOverlay: Bool) -> Layers {
     switch style {
     case .border:
@@ -115,7 +133,49 @@ struct WindowHighlightAppearance: Equatable {
       return Layers(showsBorder: false, dimsOutside: true, showsInsideOverlay: false, showsTint: false)
     case .tint:
       return Layers(showsBorder: false, dimsOutside: false, showsInsideOverlay: false, showsTint: true)
+    case .brackets:
+      return Layers(
+        showsBorder: false,
+        dimsOutside: showSelectionAreaOverlay,
+        showsInsideOverlay: false,
+        showsTint: false,
+        showsBrackets: true
+      )
     }
+  }
+
+  /// Four L-shaped corner brackets around `windowRect`, pushed `bracketOffset` outside it.
+  /// Each elbow is an arc of radius `windowCornerRadius + bracketOffset`, parallel to the
+  /// window's own corner, and each arm runs `bracketLength` along the edge, shortened so that
+  /// brackets on the same edge never meet. Parts past the display edge are clipped by the view.
+  func bracketsPath(around windowRect: CGRect, windowCornerRadius: CGFloat) -> CGPath {
+    let path = CGMutablePath()
+    guard !windowRect.isEmpty else { return path }
+    let outer = windowRect.insetBy(dx: -bracketOffset, dy: -bracketOffset)
+    let radius = min(windowCornerRadius + bracketOffset, outer.width / 2, outer.height / 2)
+    // Leave at least this much open edge between the two brackets on one side.
+    let minimumGap: CGFloat = 2
+    let horizontalArm = max(0, min(bracketLength, outer.width / 2 - radius - minimumGap / 2))
+    let verticalArm = max(0, min(bracketLength, outer.height / 2 - radius - minimumGap / 2))
+
+    // (corner, unit step along the vertical edge, unit step along the horizontal edge)
+    let corners: [(CGPoint, CGFloat, CGFloat)] = [
+      (CGPoint(x: outer.minX, y: outer.minY), 1, 1),
+      (CGPoint(x: outer.maxX, y: outer.minY), 1, -1),
+      (CGPoint(x: outer.maxX, y: outer.maxY), -1, -1),
+      (CGPoint(x: outer.minX, y: outer.maxY), -1, 1),
+    ]
+    for (corner, dy, dx) in corners {
+      path.move(to: CGPoint(x: corner.x, y: corner.y + dy * (radius + verticalArm)))
+      path.addLine(to: CGPoint(x: corner.x, y: corner.y + dy * radius))
+      path.addArc(
+        tangent1End: corner,
+        tangent2End: CGPoint(x: corner.x + dx * radius, y: corner.y),
+        radius: radius
+      )
+      path.addLine(to: CGPoint(x: corner.x + dx * (radius + horizontalArm), y: corner.y))
+    }
+    return path
   }
 
   /// Corner radius for a highlight around `windowRect`. A window that covers its whole display

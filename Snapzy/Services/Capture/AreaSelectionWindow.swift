@@ -4676,11 +4676,15 @@ final class AreaSelectionOverlayView: NSView {
     let shape = CGPath(roundedRect: localRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
     isWindowHighlightStyled = true
 
-    selectionBorderLayer.isHidden = !layers.showsBorder
-    if layers.showsBorder {
+    let showsStroke = layers.showsBorder || layers.showsBrackets
+    selectionBorderLayer.isHidden = !showsStroke
+    if showsStroke {
       selectionBorderLayer.lineWidth = appearance.borderWidth
       selectionBorderLayer.strokeColor = selectionBorderColor.withAlphaComponent(appearance.borderOpacity).cgColor
-      selectionBorderLayer.path = shape
+      selectionBorderLayer.lineCap = layers.showsBrackets ? .round : .butt
+      selectionBorderLayer.path = layers.showsBrackets
+        ? appearance.bracketsPath(around: localRect, windowCornerRadius: cornerRadius)
+        : shape
     }
 
     windowHighlightTintLayer.isHidden = !layers.showsTint
@@ -4716,6 +4720,7 @@ final class AreaSelectionOverlayView: NSView {
     windowHighlightTintLayer.isHidden = true
     selectionBorderLayer.lineWidth = selectionBorderWidth
     selectionBorderLayer.strokeColor = selectionBorderColor.cgColor
+    selectionBorderLayer.lineCap = .butt
     dimLayer.backgroundColor = showSelectionAreaOverlay ? dimColor.cgColor : nil
   }
 

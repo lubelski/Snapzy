@@ -119,6 +119,34 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
     XCTAssertNil(overlayView.dimLayer.mask)
   }
 
+  func testBrackets_drawRoundCappedBracketsOutsideTheWindowAndDimTheWindowHole() {
+    hoverWindow(style: .brackets, showSelectionAreaOverlay: true)
+
+    let border = overlayView.testSelectionBorderLayer
+    XCTAssertFalse(border.isHidden)
+    XCTAssertEqual(border.lineCap, .round)
+    XCTAssertEqual(border.lineWidth, 2)
+    XCTAssertEqual(border.path?.boundingBox, candidateLocalRect.insetBy(dx: -6, dy: -6))
+    XCTAssertTrue(overlayView.testWindowHighlightTintLayer.isHidden)
+    XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
+    XCTAssertNotNil(overlayView.dimLayer.backgroundColor)
+    let mask = overlayView.dimLayer.mask as? CAShapeLayer
+    // The dim hole is the window itself, not the pushed-out bracket rect.
+    let maskPath = try! XCTUnwrap(mask?.path)
+    XCTAssertFalse(maskPath.contains(CGPoint(x: candidateLocalRect.midX, y: candidateLocalRect.midY), using: .evenOdd))
+    XCTAssertTrue(maskPath.contains(CGPoint(x: candidateLocalRect.midX, y: candidateLocalRect.minY - 3), using: .evenOdd),
+                  "The gap between the window and its brackets stays dimmed")
+  }
+
+  func testBrackets_withDimOff_doNotDim() {
+    hoverWindow(style: .brackets, showSelectionAreaOverlay: false)
+
+    XCTAssertFalse(overlayView.testSelectionBorderLayer.isHidden)
+    XCTAssertTrue(overlayView.insideSelectionOverlayLayer.isHidden)
+    XCTAssertNil(overlayView.dimLayer.backgroundColor)
+    XCTAssertNil(overlayView.dimLayer.mask)
+  }
+
   func testLeavingWindowMode_restoresSharedLayers() {
     hoverWindow(style: .tint, showSelectionAreaOverlay: true)
 
@@ -127,5 +155,13 @@ final class AreaSelectionWindowHighlightStyleTests: AreaSelectionOverlayTestCase
     XCTAssertTrue(overlayView.testWindowHighlightTintLayer.isHidden)
     XCTAssertEqual(overlayView.testSelectionBorderLayer.lineWidth, 2)
     XCTAssertNotNil(overlayView.dimLayer.backgroundColor, "Manual mode dims again when the preference is on")
+  }
+
+  func testLeavingBracketsForManualMode_restoresSquareCaps() {
+    hoverWindow(style: .brackets, showSelectionAreaOverlay: true)
+
+    overlayView.setInteractionMode(.manualRegion, resetSelection: false)
+
+    XCTAssertEqual(overlayView.testSelectionBorderLayer.lineCap, .butt)
   }
 }

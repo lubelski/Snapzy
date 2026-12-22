@@ -23800,67 +23800,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie das Fenster unter dem Zeiger bei der Fensterauswahl markiert wird. Nur „Rahmen“ folgt der Abdunkeln-Einstellung oben"
+            "value": "Wie das Fenster unter dem Zeiger bei der Fensterauswahl markiert wird. „Rahmen“ und „Eckklammern“ folgen der Abdunkeln-Einstellung oben"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How the window under the pointer is marked when choosing a window. Only Border follows the dim setting above"
+            "value": "How the window under the pointer is marked when choosing a window. Border and Corner brackets follow the dim setting above"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cómo se marca la ventana bajo el puntero al elegir una ventana. Solo Borde sigue el ajuste de atenuación de arriba"
+            "value": "Cómo se marca la ventana bajo el puntero al elegir una ventana. Borde y Esquinas siguen el ajuste de atenuación de arriba"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manière dont la fenêtre sous le pointeur est signalée lors du choix d'une fenêtre. Seul Bordure suit le réglage d'assombrissement ci-dessus"
+            "value": "Manière dont la fenêtre sous le pointeur est signalée lors du choix d'une fenêtre. Bordure et Coins suivent le réglage d'assombrissement ci-dessus"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "האופן שבו החלון שמתחת לסמן מסומן בעת בחירת חלון. רק ״מסגרת״ פועל לפי הגדרת העמעום שלמעלה"
+            "value": "האופן שבו החלון שמתחת לסמן מסומן בעת בחירת חלון. ״מסגרת״ ו״סוגרי פינות״ פועלים לפי הגדרת העמעום שלמעלה"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ウインドウを選択するときに、ポインタの下にあるウインドウをどのように示すか。上の暗くする設定に従うのは「枠線」のみです"
+            "value": "ウインドウを選択するときに、ポインタの下にあるウインドウをどのように示すか。上の暗くする設定に従うのは「枠線」と「四隅のマーク」です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "윈도우를 선택할 때 포인터 아래 윈도우를 표시하는 방식. 위의 어둡게 설정은 테두리에만 적용됩니다"
+            "value": "윈도우를 선택할 때 포인터 아래 윈도우를 표시하는 방식. 위의 어둡게 설정은 테두리와 모서리 표시에 적용됩니다"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как отмечается окно под указателем при выборе окна. Настройке затемнения выше следует только «Рамка»"
+            "value": "Как отмечается окно под указателем при выборе окна. Настройке затемнения выше следуют «Рамка» и «Уголки»"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cách đánh dấu cửa sổ dưới con trỏ khi chọn cửa sổ. Chỉ Viền tuân theo cài đặt làm tối ở trên"
+            "value": "Cách đánh dấu cửa sổ dưới con trỏ khi chọn cửa sổ. Viền và Góc khung tuân theo cài đặt làm tối ở trên"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择窗口时如何标示指针下方的窗口。只有“边框”遵循上方的调暗设置"
+            "value": "选择窗口时如何标示指针下方的窗口。“边框”和“四角标记”遵循上方的调暗设置"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇視窗時如何標示指標下方的視窗。只有「邊框」遵循上方的調暗設定"
+            "value": "選擇視窗時如何標示指標下方的視窗。「邊框」和「四角標記」遵循上方的調暗設定"
           }
         }
       }
@@ -24003,6 +24003,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "邊框"
+          }
+        }
+      }
+    },
+    "preferences-capture.window-highlight-style.brackets": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eckklammern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corner brackets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esquinas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coins"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סוגרי פינות"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四隅のマーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모서리 표시"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уголки"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Góc khung"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四角标记"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四角標記"
           }
         }
       }
