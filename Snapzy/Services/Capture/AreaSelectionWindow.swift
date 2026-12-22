@@ -2894,6 +2894,12 @@ final class AreaSelectionOverlayView: NSView {
   var dimLayer: CALayer!
   var insideSelectionOverlayLayer: CAShapeLayer!
   private var showSelectionAreaOverlay = true
+  /// Accent-colour fill over a hovered window in the `tint` window highlight style.
+  private var windowHighlightTintLayer: CAShapeLayer!
+  private var windowHighlightAppearance = WindowHighlightAppearance.default
+  /// Set while a hovered window is drawn with `windowHighlightAppearance`, which may restyle
+  /// the shared border and dim layers; `clearWindowHighlightStyling()` puts them back.
+  private var isWindowHighlightStyled = false
   private var backdropPixelDataArray: [UInt8]?
   private var backdropWidth = 0
   private var backdropHeight = 0
@@ -3046,6 +3052,13 @@ final class AreaSelectionOverlayView: NSView {
     insideSelectionOverlayLayer.isHidden = true
     insideSelectionOverlayLayer.actions = disabledActions
     rootLayer.addSublayer(insideSelectionOverlayLayer)
+
+    // Window highlight tint (the `tint` window highlight style)
+    windowHighlightTintLayer = CAShapeLayer()
+    windowHighlightTintLayer.strokeColor = nil
+    windowHighlightTintLayer.isHidden = true
+    windowHighlightTintLayer.actions = disabledActions
+    rootLayer.addSublayer(windowHighlightTintLayer)
 
     // Horizontal crosshair line (hidden - using compact indicator instead)
     horizontalCrosshairLayer = CAShapeLayer()
@@ -3265,6 +3278,9 @@ final class AreaSelectionOverlayView: NSView {
     updateCoordinateIndicator(at: currentMousePosition)
     showSelectionAreaOverlay = UserDefaults.standard
       .object(forKey: PreferencesKeys.screenshotShowSelectionAreaOverlay) as? Bool ?? true
+    windowHighlightAppearance = .current()
+    windowHighlightTintLayer.fillColor = NSColor.controlAccentColor
+      .withAlphaComponent(windowHighlightAppearance.tintOpacity).cgColor
     magnifier.reverseZoomDirection = UserDefaults.standard
       .object(forKey: PreferencesKeys.screenshotReverseMagnifierZoomDirection) as? Bool ?? false
     autoDetectWindowUnderCursor = UserDefaults.standard
@@ -3280,7 +3296,8 @@ final class AreaSelectionOverlayView: NSView {
     } else {
       SmartElementQueryService.shared.cancelPendingQueries()
     }
-    dimLayer.backgroundColor = showSelectionAreaOverlay ? dimColor.cgColor : nil
+    isWindowHighlightStyled = true
+    clearWindowHighlightStyling()
     dimLayer.mask = nil
     dimLayer.frame = bounds
     insideSelectionOverlayLayer.isHidden = true
@@ -3334,6 +3351,7 @@ final class AreaSelectionOverlayView: NSView {
       crosshairIndicatorLayer.isHidden = true
       selectionBorderLayer.isHidden = true
       insideSelectionOverlayLayer.isHidden = true
+      clearWindowHighlightStyling()
       dimLayer.mask = nil
       CATransaction.commit()
     }
@@ -3828,6 +3846,10 @@ final class AreaSelectionOverlayView: NSView {
       selectionBorderLayer
     }
 
+    var testWindowHighlightTintLayer: CAShapeLayer {
+      windowHighlightTintLayer
+    }
+
     var testHoveredWindowCandidate: WindowSelectionCandidate? {
       hoveredWindowCandidate
     }
@@ -3949,6 +3971,7 @@ final class AreaSelectionOverlayView: NSView {
     updateRetainedMenuBarPopoverLayers()
     dimLayer.frame = bounds
     insideSelectionOverlayLayer.frame = bounds
+    windowHighlightTintLayer.frame = bounds
     refreshCoordinateIndicatorAfterPassiveUpdate()
     CATransaction.commit()
     updateModeHint()
@@ -3983,11 +4006,15 @@ final class AreaSelectionOverlayView: NSView {
     return reusableCrosshairPath
   }
 
-  private func updateDimLayerMask(for selectionRect: CGRect) {
+  private func updateDimLayerMask(for selectionRect: CGRect, cornerRadius: CGFloat = 0) {
     // Reuse mask layer to avoid per-frame CAShapeLayer allocation
     let path = CGMutablePath()
     path.addRect(bounds)
-    path.addRect(selectionRect)
+    if cornerRadius > 0 {
+      path.addRoundedRect(in: selectionRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius)
+    } else {
+      path.addRect(selectionRect)
+    }
     reusableDimMaskLayer.path = path
     if dimLayer.mask !== reusableDimMaskLayer {
       dimLayer.mask = reusableDimMaskLayer
@@ -4404,6 +4431,7 @@ final class AreaSelectionOverlayView: NSView {
       CATransaction.setDisableActions(true)
       hasVisibleSelectionRect = false
       selectionBorderLayer.isHidden = true
+      clearWindowHighlightStyling()
       dimLayer.mask = nil
       insideSelectionOverlayLayer.isHidden = true
       crosshairIndicatorLayer.isHidden = true
@@ -4426,6 +4454,7 @@ final class AreaSelectionOverlayView: NSView {
     CATransaction.begin()
     CATransaction.setDisableActions(true)
     hasVisibleSelectionRect = !localRect.isEmpty
+    clearWindowHighlightStyling()
     horizontalCrosshairLayer.isHidden = true
     verticalCrosshairLayer.isHidden = true
     crosshairIndicatorLayer.isHidden = true
@@ -4518,6 +4547,7 @@ final class AreaSelectionOverlayView: NSView {
     switch interactionMode {
     case .manualRegion:
       hoveredWindowCandidate = nil
+      clearWindowHighlightStyling()
       dimLayer.mask = nil
       if !isSelecting {
         selectionBorderLayer.isHidden = true
@@ -4614,9 +4644,79 @@ final class AreaSelectionOverlayView: NSView {
   }
 
   private func updateApplicationSelectionLayers() {
-    let highlightScreenRect: CGRect? = (isAutoElementDetectionActive ? hoveredSmartElementRect : nil)
-      ?? hoveredWindowCandidate?.target.frame
-    renderHighlight(localRect: highlightScreenRect.map { convertToLocalRect($0).intersection(bounds) })
+    // A hovered element is a finer-grained target than its window and keeps the plain border.
+    if isAutoElementDetectionActive, let hoveredSmartElementRect {
+      renderHighlight(localRect: convertToLocalRect(hoveredSmartElementRect).intersection(bounds))
+    } else if let windowFrame = hoveredWindowCandidate?.target.frame {
+      renderWindowHighlight(localRect: convertToLocalRect(windowFrame).intersection(bounds))
+    } else {
+      renderHighlight(localRect: nil)
+    }
+  }
+
+  /// Draw the hovered window's highlight in the user's `WindowHighlightStyle`, with rounded
+  /// corners that roughly follow the window's own.
+  private func renderWindowHighlight(localRect: CGRect) {
+    guard !localRect.isEmpty else {
+      renderHighlight(localRect: localRect)
+      return
+    }
+
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+
+    crosshairIndicatorLayer.isHidden = true
+    horizontalCrosshairLayer.isHidden = true
+    verticalCrosshairLayer.isHidden = true
+    hideSizeIndicator()
+
+    let appearance = windowHighlightAppearance
+    let layers = appearance.layers(showSelectionAreaOverlay: showSelectionAreaOverlay)
+    let cornerRadius = appearance.cornerRadius(for: localRect, displayBounds: bounds)
+    let shape = CGPath(roundedRect: localRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+    isWindowHighlightStyled = true
+
+    selectionBorderLayer.isHidden = !layers.showsBorder
+    if layers.showsBorder {
+      selectionBorderLayer.lineWidth = appearance.borderWidth
+      selectionBorderLayer.strokeColor = selectionBorderColor.withAlphaComponent(appearance.borderOpacity).cgColor
+      selectionBorderLayer.path = shape
+    }
+
+    windowHighlightTintLayer.isHidden = !layers.showsTint
+    if layers.showsTint {
+      windowHighlightTintLayer.path = shape
+    }
+
+    insideSelectionOverlayLayer.isHidden = !layers.showsInsideOverlay
+    if layers.showsInsideOverlay {
+      insideSelectionOverlayLayer.path = shape
+      updateInsideOverlayAppearance(for: localRect)
+    }
+
+    if layers.dimsOutside {
+      dimLayer.backgroundColor = dimColor.cgColor
+      updateDimLayerMask(for: localRect, cornerRadius: cornerRadius)
+    } else {
+      // Without a mask the dim layer would cover the whole display, so clear it instead.
+      dimLayer.backgroundColor = nil
+      dimLayer.mask = nil
+    }
+
+    CATransaction.commit()
+    updateModeHint()
+  }
+
+  /// Undo what `renderWindowHighlight` changed on the layers it shares with region and
+  /// element highlights. Cheap to call on every update: it only touches layers once per
+  /// styled highlight.
+  private func clearWindowHighlightStyling() {
+    guard isWindowHighlightStyled else { return }
+    isWindowHighlightStyled = false
+    windowHighlightTintLayer.isHidden = true
+    selectionBorderLayer.lineWidth = selectionBorderWidth
+    selectionBorderLayer.strokeColor = selectionBorderColor.cgColor
+    dimLayer.backgroundColor = showSelectionAreaOverlay ? dimColor.cgColor : nil
   }
 
   /// Draw the selection border and dim cutout around `localRect`, or clear them when `nil`.
@@ -4629,6 +4729,7 @@ final class AreaSelectionOverlayView: NSView {
     horizontalCrosshairLayer.isHidden = true
     verticalCrosshairLayer.isHidden = true
     hideSizeIndicator()
+    clearWindowHighlightStyling()
 
     if let localRect {
       if localRect.isEmpty {
