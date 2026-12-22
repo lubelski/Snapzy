@@ -164,20 +164,26 @@ final class SnapzyConfigurationServiceTests: XCTestCase {
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_opacity")?.doubleValue, 1)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 12)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "tint_opacity")?.doubleValue, 0.25)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_offset")?.doubleValue, 6)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_length")?.doubleValue, 28)
   }
 
   func testExportRoundTripsWindowHighlight() throws {
     let defaults = UserDefaultsFactory.make()
-    defaults.set(WindowHighlightStyle.dim.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
+    defaults.set(WindowHighlightStyle.brackets.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
     defaults.set(1.5, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
     defaults.set(0.6, forKey: PreferencesKeys.screenshotWindowHighlightBorderOpacity)
     defaults.set(10.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
     defaults.set(0.4, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
+    defaults.set(3.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset)
+    defaults.set(50.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketLength)
 
     let source = SnapzyConfigurationExporter.exportTOML(defaults: defaults)
     let document = try SimpleTOMLParser.parse(source)
 
-    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "style")?.stringValue, "dim")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "style")?.stringValue, "brackets")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_offset")?.doubleValue, 3)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_length")?.doubleValue, 50)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 1.5)
     XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 10)
 

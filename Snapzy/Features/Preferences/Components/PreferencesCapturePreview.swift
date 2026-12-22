@@ -367,7 +367,8 @@ struct CaptureSettingsPreview: View {
 
   /// Mirrors `AreaSelectionOverlayView.renderWindowHighlight`: a white stroke for `border`
   /// (over the faint inside fill when the backdrop isn't dimmed), an accent fill for `tint`,
-  /// nothing on the window itself for `dim`.
+  /// nothing on the window itself for `dim`, white corner brackets just outside it for
+  /// `brackets`.
   @ViewBuilder
   private func windowHighlight(_ rect: CGRect) -> some View {
     let appearance = windowHighlightAppearance
@@ -384,6 +385,16 @@ struct CaptureSettingsPreview: View {
       }
       if layers.showsBorder {
         shape.stroke(Color.white.opacity(appearance.borderOpacity), lineWidth: appearance.borderWidth)
+      }
+      if layers.showsBrackets {
+        Path(appearance.bracketsPath(
+          around: CGRect(origin: .zero, size: rect.size),
+          windowCornerRadius: windowHighlightCornerRadius
+        ))
+        .stroke(
+          Color.white.opacity(appearance.borderOpacity),
+          style: StrokeStyle(lineWidth: appearance.borderWidth, lineCap: .round)
+        )
       }
     }
     .frame(width: rect.width, height: rect.height)

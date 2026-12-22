@@ -77,6 +77,8 @@ enum SnapzyConfigurationDefaultDocument {
     writer.value("border_opacity", Double(WindowHighlightAppearance.defaultBorderOpacity))
     writer.value("corner_radius", Double(WindowHighlightAppearance.defaultCornerRadius))
     writer.value("tint_opacity", Double(WindowHighlightAppearance.defaultTintOpacity))
+    writer.value("bracket_offset", Double(WindowHighlightAppearance.defaultBracketOffset))
+    writer.value("bracket_length", Double(WindowHighlightAppearance.defaultBracketLength))
 
     writer.section("capture.scrolling")
     writer.value("show_hints", true)

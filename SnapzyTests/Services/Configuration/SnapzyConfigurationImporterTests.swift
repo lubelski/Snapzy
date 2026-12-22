@@ -220,6 +220,8 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     border_opacity = 0.5
     corner_radius = 16.0
     tint_opacity = 0.3
+    bracket_offset = 10
+    bracket_length = 40.5
     """
 
     let result = SnapzyConfigurationImporter.importTOML(source, defaults: defaults)
@@ -231,6 +233,31 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     XCTAssertEqual(appearance.borderOpacity, 0.5)
     XCTAssertEqual(appearance.cornerRadius, 16)
     XCTAssertEqual(appearance.tintOpacity, 0.3)
+    XCTAssertEqual(appearance.bracketOffset, 10)
+    XCTAssertEqual(appearance.bracketLength, 40.5)
+  }
+
+  func testImportAppliesBracketsStyleAndRejectsOutOfRangeBracketNumbers() {
+    let defaults = UserDefaultsFactory.make()
+    let valid = SnapzyConfigurationImporter.importTOML("""
+    schema_version = 1
+
+    [capture.screenshot.window_highlight]
+    style = "brackets"
+    """, defaults: defaults)
+    XCTAssertFalse(valid.hasErrors)
+    XCTAssertEqual(WindowHighlightStyle.current(defaults: defaults), .brackets)
+
+    let invalid = SnapzyConfigurationImporter.importTOML("""
+    schema_version = 1
+
+    [capture.screenshot.window_highlight]
+    bracket_offset = 30
+    bracket_length = 4
+    """, defaults: defaults)
+    XCTAssertTrue(invalid.hasErrors)
+    XCTAssertNil(defaults.object(forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset))
+    XCTAssertNil(defaults.object(forKey: PreferencesKeys.screenshotWindowHighlightBracketLength))
   }
 
   func testImportRejectsInvalidWindowHighlightValues() {
@@ -257,6 +284,7 @@ final class SnapzyConfigurationImporterTests: XCTestCase {
     defaults.set(WindowHighlightStyle.dim.rawValue, forKey: PreferencesKeys.screenshotWindowHighlightStyle)
     defaults.set(4.0, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
     defaults.set(0.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
+    defaults.set(20.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset)
 
     let result = SnapzyConfigurationImporter.importTOML(SnapzyConfigurationDefaultDocument.toml(), defaults: defaults)
 

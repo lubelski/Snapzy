@@ -101,6 +101,8 @@ enum SnapzyConfigurationExporter {
     writer.value("border_opacity", Double(windowHighlight.borderOpacity))
     writer.value("corner_radius", Double(windowHighlight.cornerRadius))
     writer.value("tint_opacity", Double(windowHighlight.tintOpacity))
+    writer.value("bracket_offset", Double(windowHighlight.bracketOffset))
+    writer.value("bracket_length", Double(windowHighlight.bracketLength))
 
     writer.section("capture.scrolling")
     writer.value("show_hints", defaults.boolValue(PreferencesKeys.scrollingCaptureShowHints, default: true))

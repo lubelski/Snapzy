@@ -305,6 +305,18 @@ enum SnapzyConfigurationImporter {
     ) {
       defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
     }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "bracket_offset",
+      range: WindowHighlightAppearance.bracketOffsetRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "bracket_length",
+      range: WindowHighlightAppearance.bracketLengthRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBracketLength)
+    }
     collectBool(&reader, "capture", "scrolling", "show_hints", mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.scrollingCaptureShowHints)
     }
