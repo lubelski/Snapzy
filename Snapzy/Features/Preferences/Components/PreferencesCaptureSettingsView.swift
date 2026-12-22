@@ -59,6 +59,8 @@ struct CaptureSettingsView: View {
   @AppStorage(PreferencesKeys.screenshotLivePassthrough) private var livePassthrough = true
   @State private var livePassthroughAccessibilityGranted = AXIsProcessTrusted()
   @AppStorage(PreferencesKeys.screenshotShowSelectionAreaOverlay) private var showSelectionAreaOverlay = true
+  @AppStorage(PreferencesKeys.screenshotWindowHighlightStyle)
+  private var windowHighlightStyle = WindowHighlightStyle.defaultValue.rawValue
   @AppStorage(PreferencesKeys.screenshotReverseMagnifierZoomDirection) private var reverseMagnifierZoomDirection = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectWindowUnderCursor) private var autoDetectWindowUnderCursor = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectElementUnderCursor) private var autoDetectElementUnderCursor = false
@@ -212,6 +214,19 @@ struct CaptureSettingsView: View {
             ) {
               Toggle("", isOn: $showSelectionAreaOverlay)
                 .labelsHidden()
+            }
+
+            SettingRow(
+              title: L10n.PreferencesCapture.windowHighlightStyleTitle,
+              description: L10n.PreferencesCapture.windowHighlightStyleDescription
+            ) {
+              Picker("", selection: $windowHighlightStyle) {
+                ForEach(WindowHighlightStyle.allCases) { style in
+                  Text(style.displayName).tag(style.rawValue)
+                }
+              }
+              .labelsHidden()
+              .pickerStyle(.menu)
             }
 
             SettingRow(
