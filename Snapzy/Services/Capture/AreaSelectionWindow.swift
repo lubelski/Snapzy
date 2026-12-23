@@ -4011,7 +4011,7 @@ final class AreaSelectionOverlayView: NSView {
     let path = CGMutablePath()
     path.addRect(bounds)
     if cornerRadius > 0 {
-      path.addRoundedRect(in: selectionRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius)
+      path.addPath(WindowHighlightAppearance.windowShape(in: selectionRect, cornerRadius: cornerRadius))
     } else {
       path.addRect(selectionRect)
     }
@@ -4647,16 +4647,20 @@ final class AreaSelectionOverlayView: NSView {
     // A hovered element is a finer-grained target than its window and keeps the plain border.
     if isAutoElementDetectionActive, let hoveredSmartElementRect {
       renderHighlight(localRect: convertToLocalRect(hoveredSmartElementRect).intersection(bounds))
-    } else if let windowFrame = hoveredWindowCandidate?.target.frame {
-      renderWindowHighlight(localRect: convertToLocalRect(windowFrame).intersection(bounds))
+    } else if let target = hoveredWindowCandidate?.target {
+      renderWindowHighlight(
+        localRect: convertToLocalRect(target.frame).intersection(bounds),
+        windowID: target.windowID
+      )
     } else {
       renderHighlight(localRect: nil)
     }
   }
 
   /// Draw the hovered window's border and highlight from `WindowHighlightAppearance`, with rounded
-  /// corners that roughly follow the window's own.
-  private func renderWindowHighlight(localRect: CGRect) {
+  /// corners that follow the window's own: measured by `WindowCornerRadiusReader` on first hover,
+  /// and the configured radius until that measurement arrives.
+  private func renderWindowHighlight(localRect: CGRect, windowID: CGWindowID) {
     guard !localRect.isEmpty else {
       renderHighlight(localRect: localRect)
       return
@@ -4672,8 +4676,20 @@ final class AreaSelectionOverlayView: NSView {
 
     let appearance = windowHighlightAppearance
     let layers = appearance.layers(showSelectionAreaOverlay: showSelectionAreaOverlay)
-    let cornerRadius = appearance.cornerRadius(for: localRect, displayBounds: bounds)
-    let shape = CGPath(roundedRect: localRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+    let cornerReader = WindowCornerRadiusReader.shared
+    let measuredRadius = cornerReader.radius(for: windowID)
+    if measuredRadius == nil {
+      cornerReader.measureIfNeeded(windowID: windowID) { [weak self] _ in
+        // Redraw only if the pointer is still over the window that was measured.
+        guard let self, self.interactionMode == .applicationWindow,
+              self.hoveredWindowCandidate?.target.windowID == windowID else { return }
+        self.updateApplicationSelectionLayers()
+      }
+    }
+    let cornerRadius = appearance.cornerRadius(
+      for: localRect, displayBounds: bounds, measuredRadius: measuredRadius
+    )
+    let shape = WindowHighlightAppearance.windowShape(in: localRect, cornerRadius: cornerRadius)
     isWindowHighlightStyled = true
 
     let showsStroke = layers.showsBorder || layers.showsBrackets

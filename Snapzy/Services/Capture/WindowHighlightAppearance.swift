@@ -10,6 +10,7 @@
 //
 
 import CoreGraphics
+import SwiftUI
 import Foundation
 
 /// The mark drawn around the hovered window.
@@ -168,8 +169,20 @@ struct WindowHighlightAppearance: Equatable {
 
   /// Corner radius for a highlight around `windowRect`. A window that covers its whole display
   /// (full screen) has square corners; otherwise the radius is clamped to half the shorter side.
-  func cornerRadius(for windowRect: CGRect, displayBounds: CGRect) -> CGFloat {
+  /// The window's outline: a rectangle with continuous ("squircle") corners, the shape
+  /// macOS draws windows with. A circular corner of the same radius sits visibly inside it.
+  static func windowShape(in rect: CGRect, cornerRadius: CGFloat) -> CGPath {
+    guard cornerRadius > 0 else { return CGPath(rect: rect, transform: nil) }
+    return RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).path(in: rect).cgPath
+  }
+
+  /// - Parameter measuredRadius: the window's own radius from `WindowCornerRadiusReader`,
+  ///   used in place of the configured `cornerRadius` when known.
+  func cornerRadius(
+    for windowRect: CGRect, displayBounds: CGRect, measuredRadius: CGFloat? = nil
+  ) -> CGFloat {
     guard !windowRect.isEmpty, !windowRect.contains(displayBounds) else { return 0 }
-    return max(0, min(cornerRadius, windowRect.width / 2, windowRect.height / 2))
+    let radius = measuredRadius ?? cornerRadius
+    return max(0, min(radius, windowRect.width / 2, windowRect.height / 2))
   }
 }
