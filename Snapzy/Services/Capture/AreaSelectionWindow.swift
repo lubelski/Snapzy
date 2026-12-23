@@ -5092,62 +5092,78 @@ extension NSCursor {
     return NSCursor(image: image, hotSpot: NSPoint(x: 15, y: 15))
   }()
 
-  static var applicationWindowCursor: NSCursor = {
-    let pointSize: CGFloat = 16
-    let baseConfig = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
-    let whiteConfig = baseConfig.applying(
-      NSImage.SymbolConfiguration(paletteColors: [.white])
-    )
-    let blackConfig = baseConfig.applying(
-      NSImage.SymbolConfiguration(paletteColors: [.black])
-    )
-
-    guard
-      let whiteSymbol = NSImage(systemSymbolName: "camera.fill", accessibilityDescription: nil)?
-      .withSymbolConfiguration(whiteConfig),
-      let blackSymbol = NSImage(systemSymbolName: "camera.fill", accessibilityDescription: nil)?
-      .withSymbolConfiguration(blackConfig)
-    else {
-      return .pointingHand
+  /// The pointer shown over a window during Application Capture (and smart element hover):
+  /// the menu bar icon the user chose in Settings → Menu Bar, drawn white with a dark halo.
+  /// Rebuilt only when the chosen icon changes. Falls back to `camera.fill`.
+  @MainActor
+  static var applicationWindowCursor: NSCursor {
+    let glyph = MenuBarIconRenderer.shared.statusImage(
+      for: MenuBarCustomizationStore.shared.iconStyle
+    ) ?? applicationWindowFallbackGlyph
+    if let glyph, let cached = ApplicationWindowCursorCache.cursor,
+       ApplicationWindowCursorCache.glyph === glyph {
+      return cached
     }
+    guard let glyph else { return .pointingHand }
+    let cursor = makeApplicationWindowCursor(glyph: glyph)
+    ApplicationWindowCursorCache.glyph = glyph
+    ApplicationWindowCursorCache.cursor = cursor
+    return cursor
+  }
 
+  private static let applicationWindowFallbackGlyph: NSImage? = {
+    let image = NSImage(systemSymbolName: "camera.fill", accessibilityDescription: nil)?
+      .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 16, weight: .semibold))
+    image?.isTemplate = true
+    return image
+  }()
+
+  /// Draws `glyph` (a template image, so only its alpha counts) white over a 1 px black
+  /// outline, which keeps it readable on both bright and dark windows. Hot spot is centered.
+  static func makeApplicationWindowCursor(glyph: NSImage) -> NSCursor {
+    let white = tintedGlyph(glyph, color: .white)
+    let black = tintedGlyph(glyph, color: .black)
     let padding: CGFloat = 5
     let canvasSize = NSSize(
-      width: whiteSymbol.size.width + padding * 2,
-      height: whiteSymbol.size.height + padding * 2
+      width: glyph.size.width + padding * 2,
+      height: glyph.size.height + padding * 2
     )
     let composed = NSImage(size: canvasSize)
     composed.lockFocus()
-
-    // Stamp the black symbol at 1px offsets around the center to form a dark
-    // outline halo. This guarantees contrast against both bright and dark
-    // window backgrounds without relying on a soft shadow that can wash out
-    // against pure white.
     let haloOffsets: [(CGFloat, CGFloat)] = [
       (-1, 0), (1, 0), (0, -1), (0, 1),
       (-1, -1), (1, -1), (-1, 1), (1, 1),
     ]
     for (dx, dy) in haloOffsets {
-      blackSymbol.draw(
+      black.draw(
         at: NSPoint(x: padding + dx, y: padding + dy),
-        from: .zero,
-        operation: .sourceOver,
-        fraction: 1.0
+        from: .zero, operation: .sourceOver, fraction: 1.0
       )
     }
-
-    whiteSymbol.draw(
-      at: NSPoint(x: padding, y: padding),
-      from: .zero,
-      operation: .sourceOver,
-      fraction: 1.0
-    )
-
+    white.draw(at: NSPoint(x: padding, y: padding), from: .zero, operation: .sourceOver, fraction: 1.0)
     composed.unlockFocus()
-
     return NSCursor(
       image: composed,
       hotSpot: NSPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
     )
-  }()
+  }
+
+  private static func tintedGlyph(_ glyph: NSImage, color: NSColor) -> NSImage {
+    let tinted = NSImage(size: glyph.size)
+    tinted.lockFocus()
+    let rect = NSRect(origin: .zero, size: glyph.size)
+    glyph.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
+    color.set()
+    rect.fill(using: .sourceAtop)
+    tinted.unlockFocus()
+    return tinted
+  }
+}
+
+/// Last glyph and cursor built for `NSCursor.applicationWindowCursor`. `MenuBarIconRenderer`
+/// caches its images, so an unchanged icon style returns the same `NSImage` instance.
+@MainActor
+private enum ApplicationWindowCursorCache {
+  static var glyph: NSImage?
+  static var cursor: NSCursor?
 }
