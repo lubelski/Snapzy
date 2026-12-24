@@ -2900,6 +2900,8 @@ final class AreaSelectionOverlayView: NSView {
   /// Set while a hovered window is drawn with `windowHighlightAppearance`, which may restyle
   /// the shared border and dim layers; `clearWindowHighlightStyling()` puts them back.
   private var isWindowHighlightStyled = false
+  /// The window the styled highlight last marked, so moving to another window fades.
+  private var lastHighlightedWindowID: CGWindowID?
   private var backdropPixelDataArray: [UInt8]?
   private var backdropWidth = 0
   private var backdropHeight = 0
@@ -3279,7 +3281,9 @@ final class AreaSelectionOverlayView: NSView {
     showSelectionAreaOverlay = UserDefaults.standard
       .object(forKey: PreferencesKeys.screenshotShowSelectionAreaOverlay) as? Bool ?? true
     windowHighlightAppearance = .current()
-    windowHighlightTintLayer.fillColor = NSColor.controlAccentColor
+    let isDarkMode = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    windowHighlightTintLayer.fillColor = WindowHighlightAppearance
+      .tintColor(accent: .controlAccentColor, isDark: isDarkMode)
       .withAlphaComponent(windowHighlightAppearance.tintOpacity).cgColor
     magnifier.reverseZoomDirection = UserDefaults.standard
       .object(forKey: PreferencesKeys.screenshotReverseMagnifierZoomDirection) as? Bool ?? false
@@ -4690,6 +4694,10 @@ final class AreaSelectionOverlayView: NSView {
       for: localRect, displayBounds: bounds, measuredRadius: measuredRadius
     )
     let shape = WindowHighlightAppearance.windowShape(in: localRect, cornerRadius: cornerRadius)
+    if lastHighlightedWindowID != windowID {
+      lastHighlightedWindowID = windowID
+      fadeWindowHighlightLayers()
+    }
     isWindowHighlightStyled = true
 
     let showsStroke = layers.showsBorder || layers.showsBrackets
@@ -4700,7 +4708,7 @@ final class AreaSelectionOverlayView: NSView {
       selectionBorderLayer.lineCap = layers.showsBrackets ? .round : .butt
       selectionBorderLayer.path = layers.showsBrackets
         ? appearance.bracketsPath(around: localRect, windowCornerRadius: cornerRadius)
-        : shape
+        : appearance.borderPath(around: localRect, windowCornerRadius: cornerRadius)
     }
 
     windowHighlightTintLayer.isHidden = !layers.showsTint
@@ -4727,12 +4735,29 @@ final class AreaSelectionOverlayView: NSView {
     updateModeHint()
   }
 
+  /// Crossfade the highlight layers from what they show now to what this update draws, so
+  /// sweeping the pointer across windows doesn't flash. The layers' implicit actions stay off;
+  /// this explicit transition is the only animation, and it lasts `windowChangeFadeDuration`.
+  /// Skipped under Reduce Motion, as the Smart Element highlight's animation is.
+  private func fadeWindowHighlightLayers() {
+    guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+    let layers: [CALayer?] = [selectionBorderLayer, windowHighlightTintLayer, insideSelectionOverlayLayer, dimLayer]
+    for layer in layers {
+      guard let layer else { continue }
+      let fade = CATransition()
+      fade.type = .fade
+      fade.duration = WindowHighlightAppearance.windowChangeFadeDuration
+      layer.add(fade, forKey: "windowHighlightFade")
+    }
+  }
+
   /// Undo what `renderWindowHighlight` changed on the layers it shares with region and
   /// element highlights. Cheap to call on every update: it only touches layers once per
   /// styled highlight.
   private func clearWindowHighlightStyling() {
     guard isWindowHighlightStyled else { return }
     isWindowHighlightStyled = false
+    lastHighlightedWindowID = nil
     windowHighlightTintLayer.isHidden = true
     selectionBorderLayer.lineWidth = selectionBorderWidth
     selectionBorderLayer.strokeColor = selectionBorderColor.cgColor

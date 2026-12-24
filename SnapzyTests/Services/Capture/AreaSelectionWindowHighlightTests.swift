@@ -88,8 +88,11 @@ final class AreaSelectionWindowHighlightTests: AreaSelectionOverlayTestCase {
     let border = overlayView.testSelectionBorderLayer
     XCTAssertFalse(border.isHidden)
     XCTAssertEqual(border.lineWidth, 2)
-    XCTAssertEqual(border.path?.boundingBox, candidateLocalRect)
-    XCTAssertFalse(border.path?.contains(CGPoint(x: candidateLocalRect.minX + 1, y: candidateLocalRect.minY + 1)) ?? true,
+    // The border sits outside the window: a gap, then the stroke, with parallel corners.
+    let offset = WindowHighlightAppearance.borderGap + border.lineWidth / 2
+    let borderRect = candidateLocalRect.insetBy(dx: -offset, dy: -offset)
+    XCTAssertEqual(border.path?.boundingBox, borderRect)
+    XCTAssertFalse(border.path?.contains(CGPoint(x: borderRect.minX + 1, y: borderRect.minY + 1)) ?? true,
                    "The corner must be rounded off")
     XCTAssertTrue(overlayView.testWindowHighlightTintLayer.isHidden)
     XCTAssertNotNil(overlayView.dimLayer.backgroundColor)

@@ -142,4 +142,43 @@ final class WindowHighlightAppearanceTests: XCTestCase {
     let belowMenuBar = CGRect(x: 0, y: 0, width: 1440, height: 875)
     XCTAssertEqual(WindowHighlightAppearance.default.cornerRadius(for: belowMenuBar, displayBounds: display), 12)
   }
+
+  func testBorderPath_sitsOutsideTheWindowWithParallelCorners() {
+    let window = CGRect(x: 100, y: 100, width: 400, height: 300)
+    let appearance = WindowHighlightAppearance.default
+    let path = appearance.borderPath(around: window, windowCornerRadius: 18)
+    let offset = WindowHighlightAppearance.borderGap + appearance.borderWidth / 2
+
+    XCTAssertEqual(path.boundingBoxOfPath, window.insetBy(dx: -offset, dy: -offset))
+    // The stroke's inner edge clears the window everywhere, corners included.
+    let stroke = path.copy(strokingWithWidth: appearance.borderWidth, lineCap: .butt, lineJoin: .round, miterLimit: 10)
+    let windowShape = WindowHighlightAppearance.windowShape(in: window, cornerRadius: 18)
+    for t in stride(from: 0.0, through: 1.0, by: 0.05) {
+      // Points just inside the window along its top edge and around its top-left corner.
+      let edge = CGPoint(x: window.minX + 30 + (window.width - 60) * t, y: window.minY + 0.5)
+      XCTAssertFalse(stroke.contains(edge))
+    }
+    let cornerProbe = CGPoint(x: window.minX + 6, y: window.minY + 6)
+    XCTAssertTrue(windowShape.contains(cornerProbe))
+    XCTAssertFalse(stroke.contains(cornerProbe))
+  }
+
+  func testBorderPath_staysSquareForSquareWindows() {
+    let window = CGRect(x: 0, y: 0, width: 400, height: 300)
+    let path = WindowHighlightAppearance.default.borderPath(around: window, windowCornerRadius: 0)
+    let offset = WindowHighlightAppearance.borderGap + WindowHighlightAppearance.defaultBorderWidth / 2
+    XCTAssertTrue(path.contains(CGPoint(x: -offset + 0.1, y: -offset + 0.1)))
+  }
+
+  func testTintColor_isLighterInDarkMode() {
+    let accent = NSColor(srgbRed: 0, green: 0.48, blue: 1, alpha: 1)
+    func brightness(_ color: NSColor) -> CGFloat { color.usingColorSpace(.sRGB)!.brightnessComponent }
+    func saturation(_ color: NSColor) -> CGFloat { color.usingColorSpace(.sRGB)!.saturationComponent }
+    let light = WindowHighlightAppearance.tintColor(accent: accent, isDark: false)
+    let dark = WindowHighlightAppearance.tintColor(accent: accent, isDark: true)
+
+    XCTAssertEqual(light, accent)
+    XCTAssertLessThan(saturation(dark), saturation(accent))
+    XCTAssertGreaterThanOrEqual(brightness(dark), brightness(accent))
+  }
 }

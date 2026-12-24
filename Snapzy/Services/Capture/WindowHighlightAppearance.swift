@@ -9,6 +9,7 @@
 //  Dimming outside the window is the existing "Show selection area overlay" preference.
 //
 
+import AppKit
 import CoreGraphics
 import SwiftUI
 import Foundation
@@ -71,6 +72,14 @@ struct WindowHighlightAppearance: Equatable {
   static let defaultTintOpacity: CGFloat = 0.25
   static let defaultBracketOffset: CGFloat = 6
   static let defaultBracketLength: CGFloat = 28
+  /// Clear space between the window's edge and the inside of the `rectangle` border, so the
+  /// stroke sits wholly outside the window instead of straddling its edge.
+  static let borderGap: CGFloat = 2
+  /// How long the highlight takes to fade from one window to the next.
+  static let windowChangeFadeDuration: CFTimeInterval = 0.1
+  /// How far the tint moves from the accent color toward white in Dark Mode, where the plain
+  /// accent at low opacity reads as a dark, muddy wash over dark windows.
+  static let darkModeTintLightening: CGFloat = 0.45
 
   /// Accepted ranges, shared by the config importer and by `current(defaults:)` so a
   /// hand-edited default can't produce a negative width or an opacity above 1.
@@ -165,6 +174,24 @@ struct WindowHighlightAppearance: Equatable {
       path.addLine(to: CGPoint(x: corner.x + dx * (radius + horizontalArm), y: corner.y))
     }
     return path
+  }
+
+  /// The `rectangle` border's path: the window's outline pushed out by `borderGap` plus half the
+  /// stroke, with corners parallel to the window's (radius grown by the same amount). A window
+  /// with square corners keeps a square border.
+  func borderPath(around windowRect: CGRect, windowCornerRadius: CGFloat) -> CGPath {
+    guard !windowRect.isEmpty else { return CGMutablePath() }
+    let offset = Self.borderGap + borderWidth / 2
+    let outer = windowRect.insetBy(dx: -offset, dy: -offset)
+    let radius = windowCornerRadius > 0 ? windowCornerRadius + offset : 0
+    return Self.windowShape(in: outer, cornerRadius: radius)
+  }
+
+  /// The tint's color before `tintOpacity`: the accent color, lightened in Dark Mode.
+  static func tintColor(accent: NSColor, isDark: Bool) -> NSColor {
+    guard isDark else { return accent }
+    let base = accent.usingColorSpace(.sRGB) ?? accent
+    return base.blended(withFraction: darkModeTintLightening, of: .white) ?? base
   }
 
   /// Corner radius for a highlight around `windowRect`. A window that covers its whole display
