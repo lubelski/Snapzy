@@ -3574,6 +3574,41 @@ nonisolated enum L10n {
       defaultValue: "Dim the background outside the selection area during capture",
       comment: "Capture preferences setting description"
     )
+    static let windowBorderTitle = string(
+      "preferences-capture.window-border-title",
+      defaultValue: "Selected app window border",
+      comment: "Capture preferences setting title"
+    )
+    static let windowBorderDescription = string(
+      "preferences-capture.window-border-description",
+      defaultValue: "The line drawn around the window under the pointer when choosing a window",
+      comment: "Capture preferences setting description"
+    )
+    static let windowBorderRectangle = string(
+      "preferences-capture.window-border.rectangle",
+      defaultValue: "Rectangle",
+      comment: "Window border option: an outline around the window"
+    )
+    static let windowBorderBrackets = string(
+      "preferences-capture.window-border.brackets",
+      defaultValue: "Corner brackets",
+      comment: "Window border option: L-shaped marks just outside the window's four corners"
+    )
+    static let windowBorderNone = string(
+      "preferences-capture.window-border.none",
+      defaultValue: "None",
+      comment: "Window border option: no mark around the window"
+    )
+    static let tintSelectedAppTitle = string(
+      "preferences-capture.tint-selected-app-title",
+      defaultValue: "Tint selected app",
+      comment: "Capture preferences setting title"
+    )
+    static let tintSelectedAppDescription = string(
+      "preferences-capture.tint-selected-app-description",
+      defaultValue: "Cover the window under the pointer with a light accent color when choosing a window",
+      comment: "Capture preferences setting description"
+    )
     static let autoDetectWindowUnderCursorTitle = string(
       "preferences-capture.auto-detect-window-under-cursor-title",
       defaultValue: "Automatically detect window under cursor",

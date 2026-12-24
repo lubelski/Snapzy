@@ -274,6 +274,52 @@ enum SnapzyConfigurationImporter {
     collectBool(&reader, "capture", "screenshot", "include_window_shadow", mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.captureIncludeWindowShadow)
     }
+    collectEnumString(
+      &reader, "capture", "screenshot", "window_highlight", "border",
+      allowed: WindowHighlightBorder.allCases.map(\.rawValue),
+      mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowBorder)
+    }
+    collectBool(&reader, "capture", "screenshot", "window_highlight", "tint", mutations: &mutations) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotTintSelectedApp)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "border_width",
+      range: WindowHighlightAppearance.borderWidthRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "border_opacity",
+      range: WindowHighlightAppearance.opacityRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBorderOpacity)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "corner_radius",
+      range: WindowHighlightAppearance.cornerRadiusRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "tint_opacity",
+      range: WindowHighlightAppearance.opacityRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "bracket_offset",
+      range: WindowHighlightAppearance.bracketOffsetRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset)
+    }
+    collectDouble(
+      &reader, "capture", "screenshot", "window_highlight", "bracket_length",
+      range: WindowHighlightAppearance.bracketLengthRange, mutations: &mutations
+    ) {
+      defaults.set($0, forKey: PreferencesKeys.screenshotWindowHighlightBracketLength)
+    }
     collectBool(&reader, "capture", "scrolling", "show_hints", mutations: &mutations) {
       defaults.set($0, forKey: PreferencesKeys.scrollingCaptureShowHints)
     }

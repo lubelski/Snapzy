@@ -25,6 +25,10 @@ struct CaptureSettingsPreview: View {
 
   // General
   @AppStorage(PreferencesKeys.screenshotShowSelectionAreaOverlay) private var showSelectionAreaOverlay = true
+  @AppStorage(PreferencesKeys.screenshotWindowBorder)
+  private var windowBorder = WindowHighlightBorder.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotTintSelectedApp)
+  private var tintSelectedApp = WindowHighlightAppearance.defaultTint
   @AppStorage(PreferencesKeys.screenshotAutoDetectWindowUnderCursor) private var autoDetectWindow = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectElementUnderCursor) private var autoDetectElement = false
   @AppStorage(PreferencesKeys.screenshotShowMagnifierByDefault) private var showMagnifier = false
@@ -81,6 +85,9 @@ struct CaptureSettingsPreview: View {
   @State private var clickCount = 0
   /// False once the single pass has settled on the resting frame.
   @State private var isPlaying = false
+  /// Set when the window border or tint changes, so the next pass hovers the Notes window
+  /// (as Application Capture would) even with window auto-detection off.
+  @State private var demonstratesWindowHighlight = false
 
   // MARK: - Canvas
 
@@ -117,6 +124,8 @@ struct CaptureSettingsPreview: View {
       .aspectRatio(Self.canvas.width / Self.canvas.height, contentMode: .fit)
     }
     .task(id: scriptID) { await runScript() }
+    .onChange(of: windowBorder) { _ in demonstratesWindowHighlight = true }
+    .onChange(of: tintSelectedApp) { _ in demonstratesWindowHighlight = true }
     .accessibilityHidden(true)
   }
 
@@ -148,7 +157,7 @@ struct CaptureSettingsPreview: View {
   /// gives visible feedback.
   private var scriptID: String {
     let settings: [Any] = [
-      showSelectionAreaOverlay, autoDetectWindow, autoDetectElement, showMagnifier,
+      showSelectionAreaOverlay, windowBorder, tintSelectedApp, autoDetectWindow, autoDetectElement, showMagnifier,
       showMagnifierColorPanel, magnifierSize, screenshotShowCursor, includeWindowShadow,
       recordingShowCursor, dimNonSelectedArea, showAreaBorder, hoverBarVisible,
       showTimeOnMenuBar, highlightSize, highlightDuration, rippleCount, highlightOpacity,
@@ -207,6 +216,7 @@ struct CaptureSettingsPreview: View {
       isPlaying = false
       step = restingStep
     }
+    demonstratesWindowHighlight = false
   }
 
   // MARK: - Desktop
@@ -285,25 +295,48 @@ struct CaptureSettingsPreview: View {
   }
 
   private var detectionRect: CGRect? {
-    guard step == 1, autoDetectWindow else { return nil }
-    return autoDetectElement ? Self.elementRect : Self.windowRect
+    guard step == 1 else { return nil }
+    if autoDetectWindow {
+      return autoDetectElement ? Self.elementRect : Self.windowRect
+    }
+    return demonstratesWindowHighlight ? Self.windowRect : nil
+  }
+
+  /// The hovered Notes window, drawn with the window border and tint (elements keep their own look).
+  private var isHighlightingWindow: Bool {
+    detectionRect == Self.windowRect
+  }
+
+  private var windowHighlightAppearance: WindowHighlightAppearance {
+    var appearance = WindowHighlightAppearance.current()
+    appearance.border = WindowHighlightBorder.resolve(windowBorder)
+    appearance.tint = tintSelectedApp
+    return appearance
   }
 
   private var generalLayer: some View {
     ZStack(alignment: .topLeading) {
       if isCaptureActive && showSelectionAreaOverlay {
-        DimOutsideShape(hole: generalSelection ?? detectionRect ?? .zero)
-          .fill(Color.black.opacity(0.4), style: FillStyle(eoFill: true))
-          .transition(.opacity)
+        DimOutsideShape(
+          hole: generalSelection ?? detectionRect ?? .zero,
+          holeCornerRadius: isHighlightingWindow ? windowHighlightCornerRadius : 0
+        )
+        .fill(Color.black.opacity(0.4), style: FillStyle(eoFill: true))
+        .transition(.opacity)
       }
 
       if let detectionRect {
-        Rectangle()
-          .fill(Color.accentColor.opacity(0.16))
-          .overlay(Rectangle().strokeBorder(Color.accentColor, lineWidth: 1.5))
-          .frame(width: detectionRect.width, height: detectionRect.height)
-          .offset(x: detectionRect.minX, y: detectionRect.minY)
-          .transition(.opacity)
+        if isHighlightingWindow {
+          windowHighlight(detectionRect)
+            .transition(.opacity)
+        } else {
+          Rectangle()
+            .fill(Color.accentColor.opacity(0.16))
+            .overlay(Rectangle().strokeBorder(Color.accentColor, lineWidth: 1.5))
+            .frame(width: detectionRect.width, height: detectionRect.height)
+            .offset(x: detectionRect.minX, y: detectionRect.minY)
+            .transition(.opacity)
+        }
       }
 
       if let selection = generalSelection {
@@ -323,6 +356,47 @@ struct CaptureSettingsPreview: View {
 
       cursor(at: generalCursor, crosshair: isCaptureActive)
     }
+  }
+
+  /// The mock Notes window's own corner radius, so the highlight hugs it like the overlay
+  /// hugs a real window.
+  private var windowHighlightCornerRadius: CGFloat {
+    min(windowHighlightAppearance.cornerRadius, Self.windowRect.width / 2, Self.windowRect.height / 2)
+  }
+
+  /// Mirrors `AreaSelectionOverlayView.renderWindowHighlight`: a white stroke for `rectangle`
+  /// (over the faint inside fill when nothing dims or tints the backdrop), white corner brackets
+  /// just outside the window for `brackets`, and an accent fill when the tint is on.
+  @ViewBuilder
+  private func windowHighlight(_ rect: CGRect) -> some View {
+    let appearance = windowHighlightAppearance
+    let layers = appearance.layers(showSelectionAreaOverlay: showSelectionAreaOverlay)
+    let shape = RoundedRectangle(cornerRadius: windowHighlightCornerRadius)
+    ZStack {
+      if layers.showsInsideOverlay {
+        shape
+          .fill(Color.black.opacity(0.12))
+          .overlay(shape.stroke(Color.black.opacity(0.3), lineWidth: 4))
+      }
+      if layers.showsTint {
+        shape.fill(Color.accentColor.opacity(appearance.tintOpacity))
+      }
+      if layers.showsBorder {
+        shape.stroke(Color.white.opacity(appearance.borderOpacity), lineWidth: appearance.borderWidth)
+      }
+      if layers.showsBrackets {
+        Path(appearance.bracketsPath(
+          around: CGRect(origin: .zero, size: rect.size),
+          windowCornerRadius: windowHighlightCornerRadius
+        ))
+        .stroke(
+          Color.white.opacity(appearance.borderOpacity),
+          style: StrokeStyle(lineWidth: appearance.borderWidth, lineCap: .round)
+        )
+      }
+    }
+    .frame(width: rect.width, height: rect.height)
+    .offset(x: rect.minX, y: rect.minY)
   }
 
   private var magnifierDiameter: CGFloat {
@@ -1042,6 +1116,7 @@ private struct MockNotesWindow: View {
 /// Full-canvas dim with an animatable rectangular hole.
 private struct DimOutsideShape: Shape {
   var hole: CGRect
+  var holeCornerRadius: CGFloat = 0
 
   var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
     get { .init(.init(hole.minX, hole.minY), .init(hole.width, hole.height)) }
@@ -1058,7 +1133,11 @@ private struct DimOutsideShape: Shape {
   func path(in rect: CGRect) -> Path {
     var path = Path(rect)
     if hole.width > 0, hole.height > 0 {
-      path.addRect(hole)
+      if holeCornerRadius > 0 {
+        path.addRoundedRect(in: hole, cornerSize: CGSize(width: holeCornerRadius, height: holeCornerRadius))
+      } else {
+        path.addRect(hole)
+      }
     }
     return path
   }

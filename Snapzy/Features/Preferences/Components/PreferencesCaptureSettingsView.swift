@@ -59,6 +59,10 @@ struct CaptureSettingsView: View {
   @AppStorage(PreferencesKeys.screenshotLivePassthrough) private var livePassthrough = true
   @State private var livePassthroughAccessibilityGranted = AXIsProcessTrusted()
   @AppStorage(PreferencesKeys.screenshotShowSelectionAreaOverlay) private var showSelectionAreaOverlay = true
+  @AppStorage(PreferencesKeys.screenshotWindowBorder)
+  private var windowBorder = WindowHighlightBorder.defaultValue.rawValue
+  @AppStorage(PreferencesKeys.screenshotTintSelectedApp)
+  private var tintSelectedApp = WindowHighlightAppearance.defaultTint
   @AppStorage(PreferencesKeys.screenshotReverseMagnifierZoomDirection) private var reverseMagnifierZoomDirection = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectWindowUnderCursor) private var autoDetectWindowUnderCursor = false
   @AppStorage(PreferencesKeys.screenshotAutoDetectElementUnderCursor) private var autoDetectElementUnderCursor = false
@@ -211,6 +215,27 @@ struct CaptureSettingsView: View {
               description: L10n.PreferencesCapture.showSelectionAreaOverlayDescription
             ) {
               Toggle("", isOn: $showSelectionAreaOverlay)
+                .labelsHidden()
+            }
+
+            SettingRow(
+              title: L10n.PreferencesCapture.windowBorderTitle,
+              description: L10n.PreferencesCapture.windowBorderDescription
+            ) {
+              Picker("", selection: $windowBorder) {
+                ForEach(WindowHighlightBorder.allCases) { border in
+                  Text(border.displayName).tag(border.rawValue)
+                }
+              }
+              .labelsHidden()
+              .pickerStyle(.menu)
+            }
+
+            SettingRow(
+              title: L10n.PreferencesCapture.tintSelectedAppTitle,
+              description: L10n.PreferencesCapture.tintSelectedAppDescription
+            ) {
+              Toggle("", isOn: $tintSelectedApp)
                 .labelsHidden()
             }
 

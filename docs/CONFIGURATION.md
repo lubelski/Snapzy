@@ -255,6 +255,16 @@ show_magnifier_color_panel = true
 magnifier_size = "medium"
 include_window_shadow = true
 
+[capture.screenshot.window_highlight]
+border = "rectangle" # "rectangle" | "brackets" | "none" — the mark around the window under the pointer
+tint = false # accent-colour tint over the window under the pointer (dimming is show_selection_area_overlay)
+border_width = 2.0 # rectangle and brackets stroke, 0.5–8 pt
+border_opacity = 1.0 # rectangle and brackets stroke opacity, 0–1
+corner_radius = 12.0 # corner radius used until the window's own is measured, or if measuring fails, 0–40 pt (full-screen windows stay square)
+tint_opacity = 0.25 # tint accent-colour fill opacity, 0–1
+bracket_offset = 6.0 # brackets border: distance outside the window, 0–24 pt
+bracket_length = 28.0 # brackets border: arm length past each corner, 8–80 pt
+
 [capture.ocr]
 success_notification = true
 selected_model = "builtin"

@@ -153,6 +153,51 @@ final class SnapzyConfigurationServiceTests: XCTestCase {
     XCTAssertEqual(document.value(at: "capture", "screenshot", "magnifier_size")?.stringValue, "small")
   }
 
+  func testDefaultDocumentIncludesWindowHighlight() throws {
+    let document = try SimpleTOMLParser.parse(SnapzyConfigurationDefaultDocument.toml())
+
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border")?.stringValue, "rectangle")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "tint")?.boolValue, false)
+    XCTAssertNil(document.value(at: "capture", "screenshot", "window_highlight", "highlight"))
+    XCTAssertNil(document.value(at: "capture", "screenshot", "window_highlight", "style"))
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 2)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_opacity")?.doubleValue, 1)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 12)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "tint_opacity")?.doubleValue, 0.25)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_offset")?.doubleValue, 6)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_length")?.doubleValue, 28)
+  }
+
+  func testExportRoundTripsWindowHighlight() throws {
+    let defaults = UserDefaultsFactory.make()
+    defaults.set(WindowHighlightBorder.brackets.rawValue, forKey: PreferencesKeys.screenshotWindowBorder)
+    defaults.set(true, forKey: PreferencesKeys.screenshotTintSelectedApp)
+    defaults.set(1.5, forKey: PreferencesKeys.screenshotWindowHighlightBorderWidth)
+    defaults.set(0.6, forKey: PreferencesKeys.screenshotWindowHighlightBorderOpacity)
+    defaults.set(10.0, forKey: PreferencesKeys.screenshotWindowHighlightCornerRadius)
+    defaults.set(0.4, forKey: PreferencesKeys.screenshotWindowHighlightTintOpacity)
+    defaults.set(3.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketOffset)
+    defaults.set(50.0, forKey: PreferencesKeys.screenshotWindowHighlightBracketLength)
+
+    let source = SnapzyConfigurationExporter.exportTOML(defaults: defaults)
+    let document = try SimpleTOMLParser.parse(source)
+
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border")?.stringValue, "brackets")
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "tint")?.boolValue, true)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_offset")?.doubleValue, 3)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "bracket_length")?.doubleValue, 50)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "border_width")?.doubleValue, 1.5)
+    XCTAssertEqual(document.value(at: "capture", "screenshot", "window_highlight", "corner_radius")?.doubleValue, 10)
+
+    let imported = UserDefaultsFactory.make()
+    let result = SnapzyConfigurationImporter.importTOML(source, defaults: imported)
+    XCTAssertFalse(result.hasErrors)
+    XCTAssertEqual(
+      WindowHighlightAppearance.current(defaults: imported),
+      WindowHighlightAppearance.current(defaults: defaults)
+    )
+  }
+
   func testExportIncludesQuickAccessSoundSetting() throws {
     let defaults = UserDefaultsFactory.make()
     defaults.set(false, forKey: PreferencesKeys.quickAccessPlaySounds)

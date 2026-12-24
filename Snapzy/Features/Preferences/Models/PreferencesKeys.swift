@@ -82,6 +82,17 @@ enum PreferencesKeys {
   static let screenshotDelayedCaptureSeconds = "screenshot.delayedCaptureSeconds"
   static let screenshotLivePassthrough = "screenshot.livePassthrough"
   static let screenshotShowSelectionAreaOverlay = "screenshot.showSelectionAreaOverlay"
+  /// `WindowHighlightBorder` raw value: the mark around the window under the pointer.
+  static let screenshotWindowBorder = "screenshot.windowBorder"
+  /// Whether the window under the pointer gets an accent-colour tint while choosing a window.
+  static let screenshotTintSelectedApp = "screenshot.tintSelectedApp"
+  /// Config-file-only numbers that tune the window highlight (see `WindowHighlightAppearance`).
+  static let screenshotWindowHighlightBorderWidth = "screenshot.windowHighlightBorderWidth"
+  static let screenshotWindowHighlightBorderOpacity = "screenshot.windowHighlightBorderOpacity"
+  static let screenshotWindowHighlightCornerRadius = "screenshot.windowHighlightCornerRadius"
+  static let screenshotWindowHighlightTintOpacity = "screenshot.windowHighlightTintOpacity"
+  static let screenshotWindowHighlightBracketOffset = "screenshot.windowHighlightBracketOffset"
+  static let screenshotWindowHighlightBracketLength = "screenshot.windowHighlightBracketLength"
   static let screenshotReverseMagnifierZoomDirection = "screenshot.reverseMagnifierZoomDirection"
   static let screenshotAutoDetectWindowUnderCursor = "screenshot.autoDetectWindowUnderCursor"
   static let screenshotAutoDetectElementUnderCursor = "screenshot.autoDetectElementUnderCursor"
